@@ -3,6 +3,9 @@
 // (scripts/5/e2e/tests/custom-object-status.spec.js).
 const test = require('node:test');
 const assert = require('node:assert');
+// list-status.js paints with the color class of badge-color.js (a global of the page): load it first.
+global.window = global;
+require('../../Assets/js/badge-color.js');
 const api = require('../../Assets/js/list-status.js');
 
 const icon = (className, status) => ({className, getAttribute: (n) => (n === 'data-status' ? status : null)});
@@ -25,7 +28,7 @@ test('stateOf: busy while core spins the icon', () => {
 function badge(state) {
     const doc = {createElement: (name) => ({name, className: '', attrs: {}, children: [], textContent: '', setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { this.children.push(c); }})};
     const b = {
-        ownerDocument: doc, className: 'customobjects-badge customobjects-status customobjects-badge--production', attrs: {'data-state': state, 'data-text-published': 'Ativo', 'data-text-unpublished': 'Inativo'},
+        ownerDocument: doc, className: 'mp-badge badge-icon badge-sm co-status badge-green', attrs: {'data-state': state, 'data-text-published': 'Ativo', 'data-text-unpublished': 'Inativo'},
         children: [], _text: '',
         get textContent() { return this._text; },
         set textContent(v) { this._text = v; this.children = []; },
@@ -44,8 +47,8 @@ test('paintBadge: an inactive template is a red stop icon plus the word, and the
 
     api.paintBadge(b, 'unpublished');
 
-    assert.strictEqual(b.className, 'customobjects-badge customobjects-status customobjects-badge--failed');
-    assert.deepStrictEqual(parts(b), [['i', 'ri-stop-fill', ''], ['span', 'customobjects-status__text', 'Inativo']]);
+    assert.strictEqual(b.className, 'mp-badge badge-icon badge-sm co-status badge-red');
+    assert.deepStrictEqual(parts(b), [['i', 'ri-stop-fill', ''], ['span', 'badge-text', 'Inativo']]);
     assert.strictEqual(b.children[0].attrs['aria-hidden'], 'true');
     assert.strictEqual(b.attrs.title, 'Inativo');
     assert.strictEqual(b.attrs['aria-label'], 'Inativo');
@@ -57,8 +60,8 @@ test('paintBadge: an active template is a green play icon plus the word', () => 
 
     api.paintBadge(b, 'published');
 
-    assert.strictEqual(b.className, 'customobjects-badge customobjects-status customobjects-badge--production');
-    assert.deepStrictEqual(parts(b), [['i', 'ri-play-fill', ''], ['span', 'customobjects-status__text', 'Ativo']]);
+    assert.strictEqual(b.className, 'mp-badge badge-icon badge-sm co-status badge-green');
+    assert.deepStrictEqual(parts(b), [['i', 'ri-play-fill', ''], ['span', 'badge-text', 'Ativo']]);
     assert.strictEqual(b.attrs.title, 'Ativo');
 });
 
@@ -67,7 +70,7 @@ test('paintBadge: while core works the badge is a spinner only, orange', () => {
 
     api.paintBadge(b, 'busy');
 
-    assert.strictEqual(b.className, 'customobjects-badge customobjects-status customobjects-badge--pending');
+    assert.strictEqual(b.className, 'mp-badge badge-icon badge-sm co-status badge-orange');
     assert.deepStrictEqual(parts(b), [['i', 'ri-loader-3-line ri-spin', '']]);
     assert.strictEqual(b.attrs['data-state'], 'busy');
 });
