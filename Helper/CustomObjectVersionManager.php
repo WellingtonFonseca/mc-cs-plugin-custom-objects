@@ -89,7 +89,12 @@ class CustomObjectVersionManager
     {
         $rows = [];
         if (null !== $customObject->getId()) {
-            $stored = $this->entityManager->getRepository(CustomObjectVersion::class)->findBy(
+            $repository = $this->entityManager->getRepository(CustomObjectVersion::class);
+            // an object from before the history: its saved definition becomes its first row, so the first edit does not overwrite it
+            if (0 === $repository->count(['customObject' => $customObject])) {
+                $this->store($customObject);
+            }
+            $stored = $repository->findBy(
                 ['customObject' => $customObject],
                 ['version' => 'DESC', 'id' => 'DESC']
             );
