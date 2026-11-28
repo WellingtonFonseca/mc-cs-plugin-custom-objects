@@ -1,4 +1,4 @@
-{# The history of the object: one collapse per version, newest first (open). The head is the version badge (icon + number) with the date and
+{# The history of the object: one collapse per version, newest first (all closed, like the Details toggler of the page). The head is the version badge (icon + number) with the date and
    the user; the body has the Copy button and the definition of the object (the object and its fields, no items) as JSON, as it was in that
    version, to be copied to another Mautic instance. Read only: a <pre>, never a field of the form, so it is not submitted. The copy button
    reads the text of the <pre> of its version. #}
@@ -6,8 +6,9 @@
 {% for entry in history %}
     {% set key = entry.version ~ '-' ~ loop.index %}
     <div class="custom-object-history-version mb-sm" data-version="{{ entry.version }}">
-        <a href="#custom-object-history-body-{{ key }}" data-toggle="collapse" class="custom-object-history-head{{ loop.first ? '' : ' collapsed' }}"
-           aria-expanded="{{ loop.first ? 'true' : 'false' }}" style="display:flex;align-items:center;gap:8px;text-decoration:none">
+        <a href="javascript:void(0)" class="arrow text-muted collapsed custom-object-history-head" data-toggle="collapse"
+           data-target="#custom-object-history-body-{{ key }}" aria-expanded="false" style="display:flex;align-items:center;gap:8px">
+            <span class="caret"></span>
             <span class="customobjects-badge customobjects-badge--version custom-object-history-badge" style="border-radius:999px">
                 <i class="ri-git-commit-line" aria-hidden="true"></i>{{ entry.version }}
             </span>
@@ -15,7 +16,7 @@
                 <span class="text-muted small">{{ entry.date|date('Y-m-d H:i') }}{{ entry.user is not empty ? ' · ' ~ entry.user : '' }}</span>
             {% endif %}
         </a>
-        <div id="custom-object-history-body-{{ key }}" class="collapse{{ loop.first ? ' in' : '' }} mt-sm">
+        <div id="custom-object-history-body-{{ key }}" class="collapse mt-sm">
             <div class="row mb-sm">
                 <div class="col-sm-12">
                     <button type="button" class="btn btn-tertiary btn-sm btn-nospin custom-object-definition-copy" id="custom-object-definition-copy-{{ key }}"
