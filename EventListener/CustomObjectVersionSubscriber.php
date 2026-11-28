@@ -120,6 +120,7 @@ class CustomObjectVersionSubscriber implements EventSubscriberInterface
             return '';
         }
 
-        return is_scalar($value) ? (string) $value : (string) json_encode($value);
+        // a browser posts a textarea with \r\n where the API stored \n
+        return is_scalar($value) ? str_replace("\r\n", "\n", (string) $value) : (string) json_encode($value);
     }
 }
