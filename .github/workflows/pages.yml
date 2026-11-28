@@ -3,7 +3,7 @@ name: Docs (GitHub Pages)
 on:
   push:
     branches:
-      - main
+      - mautic5-base
     paths:
       - 'docs/**'
       - '.github/workflows/pages.yml'

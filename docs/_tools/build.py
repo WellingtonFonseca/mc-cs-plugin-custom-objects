@@ -152,6 +152,8 @@ def blocks(body, params):
             j = i
             while j < len(lines) and lines[j].strip() and not re.match(r'(:::|\{\{|#|\||- )', lines[j]):
                 j += 1
+            if j == i:
+                raise SystemExit('build.py: linha sem sintaxe suportada: %r' % lines[i])
             left.append('<p>%s</p>' % inline(' '.join(lines[i:j])))
             i = j
     return '\n'.join(left), panels, heads

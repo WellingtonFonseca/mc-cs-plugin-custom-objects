@@ -4,7 +4,7 @@ Fonte em `.md` (pt-BR). O script `_tools/build.py` gera `_site/index.html` no la
 
     python3 docs/_tools/build.py            # gera docs/_site/index.html
 
-Publica sozinho em push na `main` (`.github/workflows/pages.yml`). Ligar uma vez em Settings > Pages > Source: GitHub Actions.
+Publica sozinho em push na `mautic5-base` (`.github/workflows/pages.yml`). Ligar uma vez em Settings > Pages > Source: GitHub Actions.
 
 ## Arquivos
 
