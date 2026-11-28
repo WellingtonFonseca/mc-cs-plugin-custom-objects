@@ -21,7 +21,8 @@ class CustomObjectVersionManager
     public function __construct(
         private EntityManagerInterface $entityManager,
         private CustomObjectDefinitionExporter $exporter,
-        private UserHelper $userHelper
+        private UserHelper $userHelper,
+        private CustomObjectVersionDiff $diff
     ) {
     }
 
@@ -83,7 +84,7 @@ class CustomObjectVersionManager
      * Every version, newest first, as [version, json, date, user]. An object whose current version has no row yet (it existed before the
      * history did) shows its live definition as the newest row.
      *
-     * @return array<int, array{version: int, json: string, date: \DateTimeInterface|null, user: string|null}>
+     * @return array<int, array{version: int, json: string, date: \DateTimeInterface|null, user: string|null, alerts: array<int, array{type: string, message: string, items: string[]}>}>
      */
     public function history(CustomObject $customObject): array
     {
@@ -104,12 +105,20 @@ class CustomObjectVersionManager
                     'json'    => $row->getDefinition(),
                     'date'    => $row->getDateAdded(),
                     'user'    => $row->getCreatedByUser(),
+                    'alerts'  => [],
                 ];
             }
         }
 
         if ([] === $rows || $rows[0]['version'] < $customObject->getVersion()) {
-            array_unshift($rows, ['version' => $customObject->getVersion(), 'json' => $this->exporter->toJson($customObject), 'date' => null, 'user' => null]);
+            array_unshift($rows, ['version' => $customObject->getVersion(), 'json' => $this->exporter->toJson($customObject), 'date' => null, 'user' => null, 'alerts' => []]);
+        }
+
+        // what each version changed in relation to the one before it (the oldest has nothing before it)
+        foreach ($rows as $index => $row) {
+            if (isset($rows[$index + 1])) {
+                $rows[$index]['alerts'] = $this->diff->diff((array) json_decode($rows[$index + 1]['json'], true), (array) json_decode($row['json'], true));
+            }
         }
 
         return $rows;

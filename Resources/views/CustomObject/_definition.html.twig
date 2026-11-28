@@ -19,6 +19,9 @@
         </div>
         <div id="custom-object-history-body-{{ key }}" class="collapse">
             <div class="panel-body">
+            {% for alert in entry.alerts %}
+                {{ include('@CustomObjects/CustomObject/_import_alert.html.twig', {'alert': alert, 'class': 'custom-object-history-alert'}) }}
+            {% endfor %}
             <div class="row mb-sm">
                 <div class="col-sm-12">
                     <button type="button" class="btn btn-tertiary btn-sm btn-nospin custom-object-definition-copy" id="custom-object-definition-copy-{{ key }}"
