@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\EventListener;
 
+use Doctrine\ORM\EntityManagerInterface;
 use MauticPlugin\CustomObjectsBundle\CustomItemEvents;
 use MauticPlugin\CustomObjectsBundle\CustomObjectEvents;
 use MauticPlugin\CustomObjectsBundle\Event\CustomItemEvent;
@@ -18,7 +19,10 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  */
 class CustomObjectVersionSubscriber implements EventSubscriberInterface
 {
-    public function __construct(private CustomObjectVersionManager $versionManager)
+    /** @var array<int, bool> */
+    private array $persistedLinks = [];
+
+    public function __construct(private CustomObjectVersionManager $versionManager, private EntityManagerInterface $entityManager)
     {
     }
 
@@ -32,8 +36,8 @@ class CustomObjectVersionSubscriber implements EventSubscriberInterface
             CustomItemEvents::ON_CUSTOM_ITEM_POST_SAVE     => 'onItemSave',
             CustomItemEvents::ON_CUSTOM_ITEM_POST_DELETE   => 'onItemChange',
             // after the subscribers that save or delete the link
-            CustomItemEvents::ON_CUSTOM_ITEM_LINK_ENTITY   => ['onLinkChange', -1000],
-            CustomItemEvents::ON_CUSTOM_ITEM_UNLINK_ENTITY => ['onLinkChange', -1000],
+            CustomItemEvents::ON_CUSTOM_ITEM_LINK_ENTITY   => [['rememberLink', 2000], ['onLinkChange', -1000]],
+            CustomItemEvents::ON_CUSTOM_ITEM_UNLINK_ENTITY => [['rememberLink', 2000], ['onUnlinkChange', -1000]],
         ];
     }
 
@@ -54,6 +58,12 @@ class CustomObjectVersionSubscriber implements EventSubscriberInterface
     public function onItemSave(CustomItemEvent $event): void
     {
         $changes = array_diff_key($event->getCustomItem()->getChanges(), array_flip(['dateModified', 'modifiedBy', 'modifiedByUser']));
+        // a value that only changed its type ("5" and 5) is not a change
+        foreach ($changes as $key => $change) {
+            if (str_starts_with((string) $key, 'customfieldvalue:') && is_array($change) && 2 === count($change) && $this->normalize($change[0]) === $this->normalize($change[1])) {
+                unset($changes[$key]);
+            }
+        }
         if ($event->entityIsNew() || [] !== $changes) {
             $this->onItemChange($event);
         }
@@ -64,11 +74,41 @@ class CustomObjectVersionSubscriber implements EventSubscriberInterface
         $this->versionManager->bump($event->getCustomItem()->getCustomObject());
     }
 
+    /**
+     * Before the link is saved or deleted: was this xref already in the database? Linking what is linked, or unlinking what is not, moves nothing.
+     */
+    public function rememberLink(CustomItemXrefEntityEvent $event): void
+    {
+        $this->persistedLinks[spl_object_id($event->getXref())] = $this->entityManager->contains($event->getXref());
+    }
+
     public function onLinkChange(CustomItemXrefEntityEvent $event): void
+    {
+        if (!($this->persistedLinks[spl_object_id($event->getXref())] ?? false)) {
+            $this->bumpForLink($event);
+        }
+    }
+
+    public function onUnlinkChange(CustomItemXrefEntityEvent $event): void
+    {
+        if ($this->persistedLinks[spl_object_id($event->getXref())] ?? false) {
+            $this->bumpForLink($event);
+        }
+    }
+
+    private function bumpForLink(CustomItemXrefEntityEvent $event): void
     {
         $customItem = $event->getXref()->getCustomItem();
         if (null !== $customItem) {
             $this->versionManager->bump($customItem->getCustomObject());
         }
+    }
+
+    /**
+     * @param mixed $value
+     */
+    private function normalize($value): string
+    {
+        return is_scalar($value) || null === $value ? (string) $value : (string) json_encode($value);
     }
 }
