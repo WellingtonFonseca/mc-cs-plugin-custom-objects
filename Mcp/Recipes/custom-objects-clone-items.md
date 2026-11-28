@@ -27,7 +27,7 @@ Use `mode: "create"` for a first copy. To re-run safely without duplicates there
 Links point to contact ids that belong to the source. Options (ask the user which):
 1. Do not copy links (default, safest). Items only.
 2. Copy links by matching contacts: for each source item call SOURCE `custom_objects_item_contacts` `{"itemId": <sourceId>, "limit": 100, "offset": 0}` (page with `offset` until `total`). It gives id, firstname, lastname, email. On TARGET find the same contact by email (`search_contacts` on the target) and, only when exactly one match exists, TARGET `custom_objects_link_item` `{"itemId": <targetId>, "entityType": "contact", "entityId": <targetContactId>, "dryRun": true}`, then again with `"dryRun": false`. Skip contacts with no match or more than one; report them to the user.
-3. Link to child/other items: `entityType: "customItem"` with the target ids from your `sourceId -> targetId` map.
+Links between items are not copied: no tool reads item-to-item links.
 Never link by raw source contact id.
 
 ## Verify

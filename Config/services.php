@@ -34,6 +34,9 @@ return function (ContainerConfigurator $configurator): void {
         foreach (['ListCustomObjectsTool', 'GetCustomObjectDefinitionTool', 'ApplyCustomObjectDefinitionTool', 'SearchCustomItemsTool', 'GetCustomItemTool', 'SaveCustomItemsTool', 'DeleteCustomItemsTool', 'LinkCustomItemTool', 'UnlinkCustomItemTool', 'ContactCustomItemsTool', 'DeleteCustomObjectTool', 'ItemContactsTool', 'EditCustomObjectDefinitionTool', 'DeleteCustomFieldTool'] as $tool) {
             $services->set('MauticPlugin\\CustomObjectsBundle\\Mcp\\'.$tool)->tag('mautic_mcp.tool');
         }
-        array_map(static fn (string $mcpRecipe) => $services->set('custom_objects.mcp.recipe.'.$mcpRecipe, \MauticPlugin\MauticMcpBundle\Mcp\Prompt\MarkdownPrompt::class)->args([__DIR__.'/../Mcp/Recipes/'.$mcpRecipe.'.md'])->tag('mautic_mcp.prompt'), ['custom-objects-clone-structure', 'custom-objects-clone-items', 'custom-objects-edit-safely']);
+        // Recipes need MarkdownPrompt, which older MCP bundles lack.
+        if (class_exists(\MauticPlugin\MauticMcpBundle\Mcp\Prompt\MarkdownPrompt::class)) {
+            array_map(static fn (string $mcpRecipe) => $services->set('custom_objects.mcp.recipe.'.$mcpRecipe, \MauticPlugin\MauticMcpBundle\Mcp\Prompt\MarkdownPrompt::class)->args([__DIR__.'/../Mcp/Recipes/'.$mcpRecipe.'.md'])->tag('mautic_mcp.prompt'), ['custom-objects-clone-structure', 'custom-objects-clone-items', 'custom-objects-edit-safely']);
+        }
     }
 };
