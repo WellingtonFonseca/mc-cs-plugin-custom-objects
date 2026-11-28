@@ -22,7 +22,7 @@ class CustomObjectVersionDiff
      * @param mixed[] $old
      * @param mixed[] $new
      *
-     * @return array<int, array{type: string, message: string, items: string[]}>
+     * @return array<int, array{type: string, message: string, items: array<int, string|array{name: string, lines: string[]}>}>
      */
     public function diff(array $old, array $new): array
     {
@@ -53,27 +53,30 @@ class CustomObjectVersionDiff
 
         $changed = [];
         foreach (array_intersect_key($newFields, $oldFields) as $alias => $field) {
-            $name = (string) ($field['label'] ?? $alias);
+            $name  = (string) ($field['label'] ?? $alias);
+            $lines = [];
             foreach (array_unique(array_merge(array_keys($oldFields[$alias]), array_keys($field))) as $key) {
                 $before = $oldFields[$alias][$key] ?? null;
                 $after  = $field[$key] ?? null;
                 if ($before === $after) {
                     continue;
                 }
-                $label = $this->translator->trans('custom.object.history.field', ['%name%' => $name, '%alias%' => $alias]);
                 if ('options' === $key) {
                     foreach ($this->optionChanges((array) $before, (array) $after) as $line) {
-                        $changed[] = $label.' '.$line;
+                        $lines[] = $line;
                     }
                 } elseif ('params' === $key) {
                     foreach (array_unique(array_merge(array_keys((array) $before), array_keys((array) $after))) as $param) {
                         if ((((array) $before)[$param] ?? null) !== (((array) $after)[$param] ?? null)) {
-                            $changed[] = sprintf('%s params.%s: %s → %s', $label, $param, $this->show(((array) $before)[$param] ?? null), $this->show(((array) $after)[$param] ?? null));
+                            $lines[] = sprintf('params.%s: %s → %s', $param, $this->show(((array) $before)[$param] ?? null), $this->show(((array) $after)[$param] ?? null));
                         }
                     }
                 } else {
-                    $changed[] = sprintf('%s %s: %s → %s', $label, $key, $this->show($before), $this->show($after));
+                    $lines[] = sprintf('%s: %s → %s', $key, $this->show($before), $this->show($after));
                 }
+            }
+            if ([] !== $lines) {
+                $changed[] = ['name' => $name === $alias ? $name : $name.' ('.$alias.')', 'lines' => $lines];
             }
         }
         if ([] !== $changed) {
@@ -102,10 +105,10 @@ class CustomObjectVersionDiff
 
         $lines = [];
         foreach (array_diff_key($new, $old) as $option) {
-            $lines[] = $this->translator->trans('custom.object.history.option_added', ['%option%' => (string) ($option['label'] ?? '')]);
+            $lines[] = $this->translator->trans('custom.object.history.option_added', ['%option%' => '"'.($option['label'] ?? '').'"']);
         }
         foreach (array_diff_key($old, $new) as $option) {
-            $lines[] = $this->translator->trans('custom.object.history.option_removed', ['%option%' => (string) ($option['label'] ?? '')]);
+            $lines[] = $this->translator->trans('custom.object.history.option_removed', ['%option%' => '"'.($option['label'] ?? '').'"']);
         }
         foreach (array_intersect_key($new, $old) as $value => $option) {
             if (($old[$value]['label'] ?? null) !== ($option['label'] ?? null)) {
@@ -145,9 +148,9 @@ class CustomObjectVersionDiff
     }
 
     /**
-     * @param string[] $items
+     * @param array<int, string|array{name: string, lines: string[]}> $items
      *
-     * @return array{type: string, message: string, items: string[]}
+     * @return array{type: string, message: string, items: array<int, string|array{name: string, lines: string[]}>}
      */
     private function alert(string $type, string $id, array $items): array
     {

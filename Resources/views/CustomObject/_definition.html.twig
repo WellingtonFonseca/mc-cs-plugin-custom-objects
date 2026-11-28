@@ -20,7 +20,24 @@
         <div id="custom-object-history-body-{{ key }}" class="collapse">
             <div class="panel-body">
             {% for alert in entry.alerts %}
-                {{ include('@CustomObjects/CustomObject/_import_alert.html.twig', {'alert': alert, 'class': 'custom-object-history-alert'}) }}
+                <div class="alert alert-{{ alert.type }} custom-object-history-alert mb-sm" role="alert">
+                    <div>
+                        {{ alert.message }}
+                        {% if alert.items is not empty %}
+                            <ul class="mb-0">
+                                {% for item in alert.items %}
+                                    {% if item is iterable %}
+                                        <li>{{ item.name }}:
+                                            <ul class="mb-0">{% for line in item.lines %}<li>{{ line }}</li>{% endfor %}</ul>
+                                        </li>
+                                    {% else %}
+                                        <li>{{ item }}</li>
+                                    {% endif %}
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                </div>
             {% endfor %}
             <div class="row mb-sm">
                 <div class="col-sm-12">
