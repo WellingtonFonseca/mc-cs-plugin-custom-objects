@@ -1,10 +1,14 @@
 {# One alert of an import of a definition (a text and, under it, a list of items; an item is a text or a group {name, lines}), for the object page and for the check of the import page.
-   Needs `alert` ({type: success|info|warning|danger, message, items, title (optional: a heading above the message)}) and `class` (the extra CSS class that tells the two uses apart).
+   Needs `alert` ({type: success|info|warning|danger, message, items, title (optional: bold, before the message, like core's inline notification)}) and `class` (the extra CSS class that tells the two uses apart).
    One block inside the alert, so the list stays under the text (the alert lays out its icon and its children side by side). #}
 <div class="alert alert-{{ alert.type }} {{ class }} mb-sm" role="alert">
     <div>
-        {% if alert.title|default('') is not empty %}<h4 class="mt-0 mb-xs">{{ alert.title }}</h4>{% endif %}
-        {{ alert.message }}
+        {# the title is the one of core's inline notification (Notification/inline_notification.html.twig): a <strong> before the text, on the same line #}
+        {% if alert.title|default('') is not empty %}
+            <div class="d-flex ai-center fw-wrap mr-xs"><strong class="mr-xs">{{ alert.title }}</strong> {{ alert.message }}</div>
+        {% else %}
+            {{ alert.message }}
+        {% endif %}
         {% if alert.items|default([]) is not empty %}
             <ul class="mb-0">
                 {% for item in alert.items %}
