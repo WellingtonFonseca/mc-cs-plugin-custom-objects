@@ -3,6 +3,7 @@
 Só as mudanças feitas neste fork, a partir de 2026-08-24 (o que veio do plugin original não está aqui). Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
 ## 2026-11-28 · v0.0.33
+<!-- v0.1.0 -->
 - Novas rotas da API REST para editar Custom Objects que já existem: PATCH /api/customobjects/{alias} muda nameSingular, namePlural e description (o alias e o ícone não mudam), PATCH /api/customobjects/{alias}/fields/{campo} muda label, required, defaultValue, options e type de um campo, e DELETE /api/customobjects/{alias}/fields/{campo} remove um campo. Exigem permissão de editar o objeto. dryRun ligado por padrão: só mostra o que mudaria, com affectedItems (itens que perderiam valor); nada é gravado até passar dryRun false. Mudança que apaga valores (remover campo, remover opção em uso, trocar o tipo) é recusada com 409 até passar confirmDataLoss true; troca de tipo que perderia dados é recusada com o motivo. O apply_definition continua só adicionando
 - Novas ferramentas MCP para editar a definição (só aparecem quando o plugin MCP está instalado): custom_objects_edit_definition edita o objeto (sem field) ou um campo (com field) e custom_objects_delete_field remove um campo, com as mesmas regras e permissão da API REST. dryRun ligado por padrão e confirmDataLoss para aceitar perda de valores
 - Na aba Sobre do plugin, o nome agora aparece como "nome • versão", com a versão instalada do plugin
