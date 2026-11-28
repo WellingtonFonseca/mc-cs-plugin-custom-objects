@@ -7,6 +7,7 @@ Só as mudanças feitas neste fork, a partir de 2026-08-24 (o que veio do plugin
 <!-- v0.2.0 -->
 <!-- v0.3.0 -->
 <!-- v0.3.1 -->
+<!-- v0.4.0 -->
 - Selos do plugin (Status da lista de Custom Objects e versão do Histórico) agora usam o mesmo sistema de selos dos outros plugins: mesmo formato e cores por nome. As cores de hoje não mudam
 - Custom Objects agora têm versão (número inteiro, começa em 1 nos objetos que já existem) e histórico. A versão sobe 1 a cada movimentação: salvar o objeto ou os campos com alguma diferença, criar, editar, apagar, ligar ou desligar um item. O histórico guarda a definição (JSON) de cada versão
 - A aba Clonar do Custom Object virou a aba Histórico: para cada versão, um selo com o número da versão e o botão de copiar, e abaixo o JSON de clonagem daquela versão. O JSON agora leva a versão do objeto (objectVersion)
