@@ -19,6 +19,9 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  */
 class CustomObjectVersionSubscriber implements EventSubscriberInterface
 {
+    /** @var string[] */
+    private array $countedChanges = [];
+
     /** @var array<int, bool> */
     private array $persistedLinks = [];
 
@@ -53,18 +56,21 @@ class CustomObjectVersionSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * Saving an item with nothing changed is not a movement of the object: the dates the save stamps do not count.
+     * Saving an item with nothing changed is not a movement of the object: the dates the save stamps do not count. (entityIsNew() is not used: the edit form flags the item as new, so it is true on every save.)
      */
     public function onItemSave(CustomItemEvent $event): void
     {
-        $changes = array_diff_key($event->getCustomItem()->getChanges(), array_flip(['dateModified', 'modifiedBy', 'modifiedByUser']));
+        $changes = array_diff_key($event->getCustomItem()->getChanges(), array_flip(['dateModified', 'modifiedBy', 'modifiedByUser', 'checkedOut', 'checkedOutBy', 'checkedOutByUser']));
         // a value that only changed its type ("5" and 5) is not a change
         foreach ($changes as $key => $change) {
             if (str_starts_with((string) $key, 'customfieldvalue:') && is_array($change) && 2 === count($change) && $this->normalize($change[0]) === $this->normalize($change[1])) {
                 unset($changes[$key]);
             }
         }
-        if ($event->entityIsNew() || [] !== $changes) {
+        // the controller saves the item again to unlock it, and the changes of the first save are still on the entity: count them once
+        $signature = spl_object_id($event->getCustomItem()).':'.md5((string) json_encode($changes, JSON_PARTIAL_OUTPUT_ON_ERROR));
+        if ($event->getCustomItem()->hasBeenInserted() || ([] !== $changes && !in_array($signature, $this->countedChanges, true))) {
+            $this->countedChanges[] = $signature;
             $this->onItemChange($event);
         }
     }
