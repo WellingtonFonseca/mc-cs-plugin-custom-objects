@@ -29,7 +29,7 @@ Docs of `CustomObjectsBundle`, the external fork of the Custom Objects plugin fo
 - [custom-objects-api.md](custom-objects-api.md): REST API, search filters, field types (also the `README.md` REST API guide of the plugin repo: [../README.md](../README.md)).
 - [custom-objects-item-list.md](custom-objects-item-list.md): item list screen, search by field, item modal.
 - [custom-objects-status-column.md](custom-objects-status-column.md): the Status column (icon badge, Ativar / Desativar) of the object list.
-- [custom-objects-definition-clone.md](custom-objects-definition-clone.md): clone an object to another instance (Clone tab, definition JSON, import).
+- [custom-objects-definition-clone.md](custom-objects-definition-clone.md): clone an object to another instance (History tab, versions, definition JSON, import).
 - [custom-objects-data.md](custom-objects-data.md): indexes, migrations, child objects, export and import.
 - [custom-objects-segments-and-campaigns.md](custom-objects-segments-and-campaigns.md): segment filter in / !in, campaign events, SegmentItemResolver.
 - [custom-objects-seed.md](custom-objects-seed.md): seed data.
