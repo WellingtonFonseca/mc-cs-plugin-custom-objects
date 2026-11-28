@@ -89,14 +89,35 @@ class EditCustomObjectDefinitionTool extends AbstractCustomObjectsTool
             }
         }
 
+        foreach (['dryRun', 'confirmDataLoss'] as $flag) {
+            if (array_key_exists($flag, $args['changes'])) {
+                return $this->error(sprintf('"%s" is not a property to change: pass it at the top level, next to "changes".', $flag));
+            }
+        }
+
         $body = $args['changes'] + [
             'dryRun'          => $args['dryRun'] ?? true,
             'confirmDataLoss' => $args['confirmDataLoss'] ?? false,
         ];
         $request = new Request([], [], [], [], [], [], json_encode($body));
 
-        return $this->fromApiResponse(isset($args['field'])
+        $response = isset($args['field'])
             ? $this->controller->editFieldAction($request, $args['alias'], $args['field'])
-            : $this->controller->editObjectAction($request, $args['alias']));
+            : $this->controller->editObjectAction($request, $args['alias']);
+
+        $result = $this->fromApiResponse($response);
+        if (!$result['isError'] && [] === ($result['structuredContent']['changes'] ?? null)) {
+            // outputSchema says "changes" is an object: a no-op edit must give {} and not [].
+            $content            = $result['structuredContent'];
+            $content['changes'] = new \stdClass();
+
+            return [
+                'isError'           => false,
+                'structuredContent' => $content,
+                'content'           => [['type' => 'text', 'text' => json_encode($content, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]],
+            ];
+        }
+
+        return $result;
     }
 }
