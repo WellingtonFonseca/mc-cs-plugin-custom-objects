@@ -5,15 +5,15 @@
 {% for entry in history %}
     <div class="custom-object-history-version mb-md" data-version="{{ entry.version }}">
         <div class="row mb-sm">
-            <div class="col-sm-12" style="display:flex;flex-direction:row;align-items:center;gap:8px">
-                <span class="customobjects-badge customobjects-badge--version custom-object-history-badge"
+            <div class="col-sm-12" style="display:flex;flex-direction:row;align-items:stretch;gap:8px">
+                <span class="customobjects-badge customobjects-badge--version custom-object-history-badge" style="border-radius:3px;padding:0 12px"
                       title="{{ entry.date is not null ? entry.date|date('Y-m-d H:i') ~ (entry.user is not empty ? ' · ' ~ entry.user : '') : '' }}">
-                    <i class="ri-git-commit-line" aria-hidden="true"></i>{{ 'custom.object.definition.version'|trans({'%version%': entry.version}) }}
+                    <i class="ri-git-commit-line" aria-hidden="true"></i>{{ entry.version }}
                 </span>
                 <button type="button" class="btn btn-tertiary btn-sm btn-nospin custom-object-definition-copy" id="custom-object-definition-copy-{{ entry.version }}-{{ loop.index }}"
                         data-target="custom-object-definition-{{ entry.version }}-{{ loop.index }}"
                         data-copied="{{ 'custom.object.definition.copied'|trans|e('html_attr') }}"
-                        onclick="(function (b) { var t = document.getElementById(b.getAttribute('data-target')).textContent; var done = function () { var l = b.querySelector('span'); var o = l.textContent; l.textContent = b.getAttribute('data-copied'); setTimeout(function () { l.textContent = o; }, 2000); }; var legacy = function () { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); document.body.removeChild(a); done(); }; if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done, legacy); } else { legacy(); } })(this);">
+                        onclick="(function (b) { var t = document.getElementById(b.getAttribute('data-target')).textContent; var done = function () { var l = b.querySelector('span'); if (!b.hasAttribute('data-label')) { b.setAttribute('data-label', l.textContent); } clearTimeout(b._t); l.textContent = b.getAttribute('data-copied'); b._t = setTimeout(function () { l.textContent = b.getAttribute('data-label'); }, 2000); }; var legacy = function () { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); document.body.removeChild(a); done(); }; if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done, legacy); } else { legacy(); } })(this);">
                     <i class="ri-file-copy-line"></i> <span>{{ 'custom.object.definition.copy'|trans }}</span>
                 </button>
             </div>
