@@ -34,12 +34,6 @@ return function (ContainerConfigurator $configurator): void {
         foreach (['ListCustomObjectsTool', 'GetCustomObjectDefinitionTool', 'ApplyCustomObjectDefinitionTool', 'SearchCustomItemsTool', 'GetCustomItemTool', 'SaveCustomItemsTool', 'DeleteCustomItemsTool', 'LinkCustomItemTool', 'UnlinkCustomItemTool', 'ContactCustomItemsTool', 'DeleteCustomObjectTool', 'ItemContactsTool', 'EditCustomObjectDefinitionTool', 'DeleteCustomFieldTool'] as $tool) {
             $services->set('MauticPlugin\\CustomObjectsBundle\\Mcp\\'.$tool)->tag('mautic_mcp.tool');
         }
-
-        // MCP cookbook: recipes are versioned Markdown files in Mcp/Recipes (front matter: name, title, description).
-        foreach (['custom-objects-clone-structure', 'custom-objects-clone-items', 'custom-objects-edit-safely'] as $mcpRecipe) {
-            $services->set('custom_objects.mcp.recipe.'.$mcpRecipe, \MauticPlugin\MauticMcpBundle\Mcp\Prompt\MarkdownPrompt::class)
-                ->args([__DIR__.'/../Mcp/Recipes/'.$mcpRecipe.'.md'])
-                ->tag('mautic_mcp.prompt');
-        }
+        array_map(static fn (string $mcpRecipe) => $services->set('custom_objects.mcp.recipe.'.$mcpRecipe, \MauticPlugin\MauticMcpBundle\Mcp\Prompt\MarkdownPrompt::class)->args([__DIR__.'/../Mcp/Recipes/'.$mcpRecipe.'.md'])->tag('mautic_mcp.prompt'), ['custom-objects-clone-structure', 'custom-objects-clone-items', 'custom-objects-edit-safely']);
     }
 };
