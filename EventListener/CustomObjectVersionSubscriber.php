@@ -19,14 +19,15 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  */
 class CustomObjectVersionSubscriber implements EventSubscriberInterface
 {
-    /** @var string[] */
-    private array $countedChanges = [];
+    /** @var \WeakMap<object, string[]> the signatures counted per item; it goes with the entity, so a reused object id never matches */
+    private \WeakMap $countedChanges;
 
     /** @var array<int, bool> */
     private array $persistedLinks = [];
 
     public function __construct(private CustomObjectVersionManager $versionManager, private EntityManagerInterface $entityManager)
     {
+        $this->countedChanges = new \WeakMap();
     }
 
     /**
@@ -68,9 +69,12 @@ class CustomObjectVersionSubscriber implements EventSubscriberInterface
             }
         }
         // the controller saves the item again to unlock it, and the changes of the first save are still on the entity: count them once
-        $signature = spl_object_id($event->getCustomItem()).':'.md5((string) json_encode($changes, JSON_PARTIAL_OUTPUT_ON_ERROR));
-        if ($event->getCustomItem()->hasBeenInserted() || ([] !== $changes && !in_array($signature, $this->countedChanges, true))) {
-            $this->countedChanges[] = $signature;
+        $item      = $event->getCustomItem();
+        $signature = md5((string) json_encode($changes, JSON_PARTIAL_OUTPUT_ON_ERROR));
+        $counted   = $this->countedChanges[$item] ?? [];
+        if (($item->hasBeenInserted() || [] !== $changes) && !in_array($signature, $counted, true)) {
+            $counted[]                  = $signature;
+            $this->countedChanges[$item] = $counted;
             $this->onItemChange($event);
         }
     }

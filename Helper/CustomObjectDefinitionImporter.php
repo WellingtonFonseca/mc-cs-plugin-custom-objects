@@ -93,9 +93,10 @@ class CustomObjectDefinitionImporter
         if ($forced) {
             // an older version over a newer object does NOT bring the old number back: it is the next version, and its history row says where it comes from
             $this->versionManager->bump($object, $note);
-        } elseif ($object->getVersion() !== $source) {
+        } elseif ($result->isCreated() || $object->getVersion() !== $source) {
+            // a created object takes the source number and its first history row; no bump
             $this->versionManager->setVersion($object, $source, $note);
-        } elseif ($result->isCreated() || [] !== $result->getAddedAliases() || [] !== $result->getOptionChanges()) {
+        } elseif ([] !== $result->getAddedAliases() || [] !== $result->getOptionChanges()) {
             $this->versionManager->bump($object, $note);
         }
 
