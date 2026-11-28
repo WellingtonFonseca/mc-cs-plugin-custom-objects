@@ -17,6 +17,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class CustomObjectVersionManager
 {
+    /** Rows shown by history(): the newest ones. */
+    private const HISTORY_LIMIT = 50;
+
     private bool $suspended = false;
 
     public function __construct(
@@ -60,7 +63,7 @@ class CustomObjectVersionManager
         );
         $version = (int) $connection->fetchOne(sprintf('SELECT object_version FROM %s WHERE id = :id', $this->objectTable()), ['id' => $customObject->getId()]);
 
-        $customObject->setVersion($version);
+        $this->syncVersion($customObject, $version);
         $this->store($customObject, $note);
     }
 
@@ -81,7 +84,7 @@ class CustomObjectVersionManager
             ['version' => $version, 'id' => $customObject->getId()]
         );
 
-        $customObject->setVersion($version);
+        $this->syncVersion($customObject, $version);
         $this->store($customObject, $note);
     }
 
@@ -102,7 +105,8 @@ class CustomObjectVersionManager
             }
             $stored = $repository->findBy(
                 ['customObject' => $customObject],
-                ['version' => 'DESC', 'id' => 'DESC']
+                ['version' => 'DESC', 'id' => 'DESC'],
+                self::HISTORY_LIMIT
             );
             foreach ($stored as $row) {
                 $rows[] = [
@@ -145,15 +149,42 @@ class CustomObjectVersionManager
         return [];
     }
 
+    /**
+     * The version was written by plain SQL: the entity and the unit of work's original data take it too, or a later flush would see the
+     * property as changed and write the stale number back.
+     */
+    private function syncVersion(CustomObject $customObject, int $version): void
+    {
+        $customObject->setVersion($version);
+        $unitOfWork = $this->entityManager->getUnitOfWork();
+        if ($unitOfWork->isInIdentityMap($customObject)) {
+            $unitOfWork->setOriginalEntityProperty(spl_object_id($customObject), 'version', $version);
+        }
+    }
+
     private function store(CustomObject $customObject, ?string $note = null): void
     {
+        $definition = $this->exporter->toJson($customObject);
+        if (null === $note) {
+            // the definition did not change (an item was edited): the last row only moves to the new number, no new row
+            $last = $this->entityManager->getConnection()->fetchAssociative(
+                sprintf('SELECT id, definition FROM %s WHERE custom_object_id = :id ORDER BY version DESC, id DESC LIMIT 1', $this->versionTable()),
+                ['id' => $customObject->getId()]
+            );
+            if (is_array($last) && $last['definition'] === $definition) {
+                $this->entityManager->getConnection()->update($this->versionTable(), ['version' => $customObject->getVersion()], ['id' => $last['id']]);
+
+                return;
+            }
+        }
+
         $user = $this->userHelper->getUser();
         $name = method_exists($user, 'getName') ? $user->getName() : null;
 
         $this->entityManager->getConnection()->insert($this->versionTable(), [
             'custom_object_id' => $customObject->getId(),
             'version'          => $customObject->getVersion(),
-            'definition'       => $this->exporter->toJson($customObject),
+            'definition'       => $definition,
             'date_added'       => (new \DateTime('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s'),
             'created_by_user'  => is_string($name) && '' !== $name ? $name : null,
             'note'             => $note,

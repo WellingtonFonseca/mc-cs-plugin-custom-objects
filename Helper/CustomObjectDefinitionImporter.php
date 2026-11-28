@@ -96,7 +96,7 @@ class CustomObjectDefinitionImporter
         } elseif ($object->getVersion() !== $source) {
             $this->versionManager->setVersion($object, $source, $note);
         } elseif ($result->isCreated() || [] !== $result->getAddedAliases() || [] !== $result->getOptionChanges()) {
-            $this->versionManager->storeCurrent($object, $note);
+            $this->versionManager->bump($object, $note);
         }
 
         return $result->withVersions($source, $previous, $forced);
