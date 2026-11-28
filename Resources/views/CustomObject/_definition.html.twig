@@ -7,13 +7,14 @@
     {% set key = entry.version ~ '-' ~ loop.index %}
     <div class="panel panel-default mb-xs custom-object-history-version" data-version="{{ entry.version }}" style="overflow:hidden">
         <div class="panel-heading collapsed" data-toggle="collapse" data-target="#custom-object-history-body-{{ key }}" aria-expanded="false" style="cursor:pointer">
-            <h5 class="panel-title" style="display:flex;align-items:center;gap:10px">
-                <span class="customobjects-badge customobjects-badge--version custom-object-history-badge" style="border-radius:999px">
-                    <i class="ri-git-commit-line" aria-hidden="true"></i>{{ entry.version }}
+            <h5 class="panel-title">
+                {# the size of the badges of the steps (Etapas tab of the campaign page): 68 x 22, no padding, the icon and the number #}
+                <span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;vertical-align:middle;margin-right:8px">
+                    <span class="customobjects-badge customobjects-badge--version custom-object-history-badge" style="box-sizing:border-box;width:68px;height:22px;padding:0;border:0">
+                        <i class="ri-git-commit-line" aria-hidden="true"></i> {{ entry.version }}
+                    </span>
                 </span>
-                {% if entry.date is not null %}
-                    <span class="text-muted small">{{ entry.date|date('Y-m-d H:i') }}{{ entry.user is not empty ? ' · ' ~ entry.user : '' }}</span>
-                {% endif %}
+                <span>{% if entry.date is not null %}{{ entry.date|date('Y-m-d H:i') }}{{ entry.user is not empty ? ' · ' ~ entry.user : '' }}{% endif %}</span>
             </h5>
         </div>
         <div id="custom-object-history-body-{{ key }}" class="collapse">
