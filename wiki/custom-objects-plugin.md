@@ -14,6 +14,8 @@
 }
 ```
 
+MCP recipes (step-by-step guides the AI follows) are Markdown files in `Mcp/Recipes/`, registered in `Config/services.php` as `MarkdownPrompt` with tag `mautic_mcp.prompt`, only when that class exists in the MCP bundle. A new recipe = new file + its name in that list. Recipes may use only existing tools.
+
 Padrão: [stack-plugin.md](stack-plugin.md) (install / reload, cache, assets), [tests.md](tests.md) (how to run the tests).
 
 ## What the live scripts cover instead of Tests/Functional
