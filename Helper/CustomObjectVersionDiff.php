@@ -43,12 +43,12 @@ class CustomObjectVersionDiff
 
         $added = array_map(static fn (array $field): string => ($field['label'] ?? $field['alias']).' ('.$field['alias'].')', array_diff_key($newFields, $oldFields));
         if ([] !== $added) {
-            $alerts[] = $this->alert('success', 'added', array_values($added));
+            $alerts[] = $this->alert('info', 'added', array_values($added));
         }
 
         $removed = array_map(static fn (array $field): string => ($field['label'] ?? $field['alias']).' ('.$field['alias'].')', array_diff_key($oldFields, $newFields));
         if ([] !== $removed) {
-            $alerts[] = $this->alert('danger', 'removed', array_values($removed));
+            $alerts[] = $this->alert('info', 'removed', array_values($removed));
         }
 
         $changed = [];
@@ -80,7 +80,7 @@ class CustomObjectVersionDiff
             }
         }
         if ([] !== $changed) {
-            $alerts[] = $this->alert('warning', 'changed', $changed);
+            $alerts[] = $this->alert('info', 'changed', $changed);
         }
 
         return [] === $alerts ? [$this->alert('info', 'none', [])] : $alerts;
