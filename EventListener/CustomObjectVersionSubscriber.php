@@ -115,6 +115,11 @@ class CustomObjectVersionSubscriber implements EventSubscriberInterface
      */
     private function normalize($value): string
     {
-        return is_scalar($value) || null === $value ? (string) $value : (string) json_encode($value);
+        // null, '' and [] are all "no value" (an empty multiselect is null in the database and [] in the form)
+        if (null === $value || '' === $value || [] === $value) {
+            return '';
+        }
+
+        return is_scalar($value) ? (string) $value : (string) json_encode($value);
     }
 }
