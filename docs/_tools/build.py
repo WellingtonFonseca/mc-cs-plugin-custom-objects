@@ -8,6 +8,7 @@ caminho, extra), ## / ### , listas, tabelas, **negrito**, *itálico*, `código`,
 [[GET]] (selo de método), {{figura nome}} e blocos :::meta :::aviso :::exemplo
 :::glossario :::codigo Título | status | err.
 """
+import base64
 import html
 import re
 import sys
@@ -176,8 +177,11 @@ def main():
         if not is_api:
             for hid, t in heads:
                 side.append('<a href="#%s">%s</a>' % (hid, inline(t)))
-            main_html.append('<div class="content">\n<div class="prose">\n<header>\n  <h1>%s</h1>\n  <div class="date">%s</div>\n</header>\n\n%s\n</div>\n' % (
-                inline(meta['titulo']), esc(site['subtitulo']), left))
+            root = Path(__file__).resolve().parents[2]
+            icon = base64.b64encode((root / 'Assets/img/icon.png').read_bytes()).decode()
+            version = re.search(r"'version'\s*=>\s*'([^']+)'", (root / 'Config/config.php').read_text(encoding='utf8')).group(1)
+            main_html.append('<div class="content">\n<div class="prose">\n<header>\n  <img class="logo" src="data:image/png;base64,%s" alt="">\n  <div>\n    <h1>%s</h1>\n    <div class="version">Versão %s</div>\n    <div class="date">%s</div>\n  </div>\n</header>\n\n%s\n</div>\n' % (
+                icon, inline(meta['titulo']), esc(version), esc(site['subtitulo']), left))
             continue
         if 'metodo' in meta:
             left = left.replace('<ul>', '<ul style="font-size:15px">')
