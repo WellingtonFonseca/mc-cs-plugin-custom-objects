@@ -11,7 +11,7 @@ use Mautic\IntegrationsBundle\Migration\AbstractMigration;
 /**
  * Version of a Custom Object (custom_object.object_version, 1 for the objects that exist) and the history table (one definition JSON per version).
  */
-class Version_0_0_33 extends AbstractMigration
+class Version_0_2_1 extends AbstractMigration
 {
     private string $table = 'custom_object';
 
