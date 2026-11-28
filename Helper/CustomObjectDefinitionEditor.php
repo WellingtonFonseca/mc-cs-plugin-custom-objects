@@ -192,7 +192,7 @@ class CustomObjectDefinitionEditor
 
         // the type change keeps every value (lossless by the rules above), so only the removed options can lose data
         $effectiveDefault = array_key_exists('defaultValue', $diff) ? $diff['defaultValue']['to'] : $field->getStoredDefaultValue();
-        if (array_key_exists('defaultValue', $changes) && null !== $effectiveDefault && in_array($newType, ['select', 'multiselect', 'radio_group', 'checkbox_group'], true)) {
+        if ((array_key_exists('defaultValue', $changes) || null !== $finalOptions) && null !== $effectiveDefault && in_array($newType, ['select', 'multiselect', 'radio_group', 'checkbox_group'], true)) {
             $validOptions = null !== $finalOptions ? array_keys($finalOptions) : array_map(static fn ($option): string => (string) $option->getValue(), $field->getOptions()->toArray());
             $default      = json_decode((string) $effectiveDefault, true);
             $values       = is_array($default) ? $default : [(string) $effectiveDefault];
