@@ -232,6 +232,21 @@ $coParams = [
                 'controller' => 'MauticPlugin\CustomObjectsBundle\Controller\Api\CustomObjectApiController::deleteAction',
                 'method'     => 'DELETE',
             ],
+            'mautic_api_customobjectedit' => [
+                'path'       => '/customobjects/{objectAlias}',
+                'controller' => 'MauticPlugin\CustomObjectsBundle\Controller\Api\CustomObjectEditApiController::editObjectAction',
+                'method'     => 'PATCH',
+            ],
+            'mautic_api_customfieldedit' => [
+                'path'       => '/customobjects/{objectAlias}/fields/{fieldAlias}',
+                'controller' => 'MauticPlugin\CustomObjectsBundle\Controller\Api\CustomObjectEditApiController::editFieldAction',
+                'method'     => 'PATCH',
+            ],
+            'mautic_api_customfielddelete' => [
+                'path'       => '/customobjects/{objectAlias}/fields/{fieldAlias}',
+                'controller' => 'MauticPlugin\CustomObjectsBundle\Controller\Api\CustomObjectEditApiController::deleteFieldAction',
+                'method'     => 'DELETE',
+            ],
             'mautic_api_customitemslist' => [
                 'path'       => '/customobjects/{objectAlias}/items',
                 'controller' => 'MauticPlugin\CustomObjectsBundle\Controller\Api\CustomItemSearchApiController::listAction',
