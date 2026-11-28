@@ -29,7 +29,7 @@ class CustomObjectVersionSubscriber implements EventSubscriberInterface
     {
         return [
             CustomObjectEvents::ON_CUSTOM_OBJECT_POST_SAVE => 'onObjectSave',
-            CustomItemEvents::ON_CUSTOM_ITEM_POST_SAVE     => 'onItemChange',
+            CustomItemEvents::ON_CUSTOM_ITEM_POST_SAVE     => 'onItemSave',
             CustomItemEvents::ON_CUSTOM_ITEM_POST_DELETE   => 'onItemChange',
             // after the subscribers that save or delete the link
             CustomItemEvents::ON_CUSTOM_ITEM_LINK_ENTITY   => ['onLinkChange', -1000],
@@ -46,6 +46,17 @@ class CustomObjectVersionSubscriber implements EventSubscriberInterface
         }
 
         $this->versionManager->bump($event->getCustomObject());
+    }
+
+    /**
+     * Saving an item with nothing changed is not a movement of the object: the dates the save stamps do not count.
+     */
+    public function onItemSave(CustomItemEvent $event): void
+    {
+        $changes = array_diff_key($event->getCustomItem()->getChanges(), array_flip(['dateModified', 'modifiedBy', 'modifiedByUser']));
+        if ($event->entityIsNew() || [] !== $changes) {
+            $this->onItemChange($event);
+        }
     }
 
     public function onItemChange(CustomItemEvent $event): void
