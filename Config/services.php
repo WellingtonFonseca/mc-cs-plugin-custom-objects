@@ -34,5 +34,12 @@ return function (ContainerConfigurator $configurator): void {
         foreach (['ListCustomObjectsTool', 'GetCustomObjectDefinitionTool', 'ApplyCustomObjectDefinitionTool', 'SearchCustomItemsTool', 'GetCustomItemTool', 'SaveCustomItemsTool', 'DeleteCustomItemsTool', 'LinkCustomItemTool', 'UnlinkCustomItemTool', 'ContactCustomItemsTool', 'DeleteCustomObjectTool', 'ItemContactsTool', 'EditCustomObjectDefinitionTool', 'DeleteCustomFieldTool'] as $tool) {
             $services->set('MauticPlugin\\CustomObjectsBundle\\Mcp\\'.$tool)->tag('mautic_mcp.tool');
         }
+
+        // MCP cookbook: recipes are versioned Markdown files in Mcp/Recipes (front matter: name, title, description).
+        foreach (['custom-objects-clone-structure', 'custom-objects-clone-items', 'custom-objects-edit-safely'] as $recipe) {
+            $services->set('custom_objects.mcp.recipe.'.$recipe, \MauticPlugin\MauticMcpBundle\Mcp\Prompt\MarkdownPrompt::class)
+                ->args([__DIR__.'/../Mcp/Recipes/'.$recipe.'.md'])
+                ->tag('mautic_mcp.prompt');
+        }
     }
 };
