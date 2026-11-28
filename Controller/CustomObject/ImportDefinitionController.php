@@ -55,12 +55,13 @@ class ImportDefinitionController extends CommonController
         $form->handleRequest($request);
 
         $json      = (string) ($form->get('definition')->getData() ?? '');
+        $force     = (bool) $form->get('force')->getData();
         $confirmed = '1' === (string) $form->get('confirmed')->getData();
 
         // the form's token: without it a page of another site could post an import for a logged-in admin
         if (!$form->isSubmitted() || !$form->isValid()) {
             return $this->renderImportForm(
-                $this->createImportForm($formFactory, $routeProvider, false, $json),
+                $this->createImportForm($formFactory, $routeProvider, false, $json, true, $force),
                 $routeProvider,
                 [$this->translator->trans('custom.object.import.error.token')]
             );
@@ -69,16 +70,16 @@ class ImportDefinitionController extends CommonController
         // first the check: what the import WOULD do, nothing saved; the person confirms it on the next submit
         if (!$confirmed) {
             try {
-                $check = $importer->import($json, false);
+                $check = $importer->import($json, false, false, $force);
             } catch (DefinitionImportException $e) {
-                return $this->renderImportForm($this->createImportForm($formFactory, $routeProvider, false, $json), $routeProvider, $e->getErrors());
+                return $this->renderImportForm($this->createImportForm($formFactory, $routeProvider, false, $json, true, $force), $routeProvider, $e->getErrors());
             }
 
             // an existing object that has every field of the file has nothing to confirm
             $canConfirm = $check->isCreated() || [] !== $check->getAddedAliases() || [] !== $check->getOptionChanges();
 
             return $this->renderImportForm(
-                $this->createImportForm($formFactory, $routeProvider, true, $json, $canConfirm),
+                $this->createImportForm($formFactory, $routeProvider, true, $json, $canConfirm, $force),
                 $routeProvider,
                 [],
                 $alerts->fromResult($check, true),
@@ -87,9 +88,9 @@ class ImportDefinitionController extends CommonController
         }
 
         try {
-            $result = $importer->import($json);
+            $result = $importer->import($json, true, false, $force);
         } catch (DefinitionImportException $e) {
-            return $this->renderImportForm($this->createImportForm($formFactory, $routeProvider, false, $json), $routeProvider, $e->getErrors());
+            return $this->renderImportForm($this->createImportForm($formFactory, $routeProvider, false, $json, true, $force), $routeProvider, $e->getErrors());
         }
 
         // the object page shows what was done as alerts (it reads them once from the session)
@@ -104,7 +105,8 @@ class ImportDefinitionController extends CommonController
         CustomObjectRouteProvider $routeProvider,
         bool $confirming = false,
         string $json = '',
-        bool $canConfirm = true
+        bool $canConfirm = true,
+        bool $force = false
     ): FormInterface {
         $cancel = $routeProvider->buildCancelRoute();
 
@@ -113,6 +115,7 @@ class ImportDefinitionController extends CommonController
             'cancel_onclick' => "mQuery('form[name=custom_object_definition_import]').attr('action', '".$cancel."');",
             'confirming'     => $confirming,
             'can_confirm'    => $canConfirm,
+            'force'          => $force,
         ]);
     }
 

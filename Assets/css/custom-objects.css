@@ -87,6 +87,10 @@ input[type=checkbox].form-control {
     background-color: #e53935;
 }
 
+.customobjects-badge--version {
+    background-color: #1e88e5;
+}
+
 .customobjects-badge--pending {
     background-color: #fb8c00;
 }

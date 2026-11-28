@@ -1,11 +1,27 @@
-{# The definition of the object (the object and its fields, no items) as JSON, to be copied to another Mautic instance. Read only: a <pre>,
-   never a field of the form, so it is not submitted. It shows what is SAVED; the copy button reads the text of the <pre>. #}
+{# The history of the object: one block per version, newest first. Row 1: the version badge (icon + number) and the Copy button. Row 2: the
+   definition of the object (the object and its fields, no items) as JSON, as it was in that version, to be copied to another Mautic
+   instance. Read only: a <pre>, never a field of the form, so it is not submitted. The copy button reads the text of the <pre> of its version. #}
 <p class="help-block">{{ 'custom.object.definition.help'|trans }}</p>
-<div class="mb-sm">
-    <button type="button" class="btn btn-tertiary btn-sm btn-nospin" id="custom-object-definition-copy"
-            data-copied="{{ 'custom.object.definition.copied'|trans|e('html_attr') }}"
-            onclick="(function (b) { var t = document.getElementById('custom-object-definition').textContent; var done = function () { var l = b.querySelector('span'); var o = l.textContent; l.textContent = b.getAttribute('data-copied'); setTimeout(function () { l.textContent = o; }, 2000); }; var legacy = function () { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); document.body.removeChild(a); done(); }; if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done, legacy); } else { legacy(); } })(this);">
-        <i class="ri-file-copy-line"></i> <span>{{ 'custom.object.definition.copy'|trans }}</span>
-    </button>
-</div>
-<pre id="custom-object-definition" class="custom-object-definition" style="max-height:60vh;overflow:auto;white-space:pre;user-select:all">{{ definitionJson }}</pre>
+{% for entry in history %}
+    <div class="custom-object-history-version mb-md" data-version="{{ entry.version }}">
+        <div class="row mb-sm">
+            <div class="col-sm-12">
+                <span class="customobjects-badge customobjects-badge--version custom-object-history-badge"
+                      title="{{ entry.date is not null ? entry.date|date('Y-m-d H:i') ~ (entry.user is not empty ? ' · ' ~ entry.user : '') : '' }}">
+                    <i class="ri-git-commit-line" aria-hidden="true"></i>{{ 'custom.object.definition.version'|trans({'%version%': entry.version}) }}
+                </span>
+                <button type="button" class="btn btn-tertiary btn-sm btn-nospin custom-object-definition-copy" id="custom-object-definition-copy-{{ entry.version }}-{{ loop.index }}"
+                        data-target="custom-object-definition-{{ entry.version }}-{{ loop.index }}"
+                        data-copied="{{ 'custom.object.definition.copied'|trans|e('html_attr') }}"
+                        onclick="(function (b) { var t = document.getElementById(b.getAttribute('data-target')).textContent; var done = function () { var l = b.querySelector('span'); var o = l.textContent; l.textContent = b.getAttribute('data-copied'); setTimeout(function () { l.textContent = o; }, 2000); }; var legacy = function () { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); document.body.removeChild(a); done(); }; if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done, legacy); } else { legacy(); } })(this);">
+                    <i class="ri-file-copy-line"></i> <span>{{ 'custom.object.definition.copy'|trans }}</span>
+                </button>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12">
+                <pre id="custom-object-definition-{{ entry.version }}-{{ loop.index }}" class="custom-object-definition" style="max-height:60vh;overflow:auto;white-space:pre;user-select:all">{{ entry.json }}</pre>
+            </div>
+        </div>
+    </div>
+{% endfor %}

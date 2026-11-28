@@ -227,6 +227,11 @@ $coParams = [
                 'controller' => 'MauticPlugin\CustomObjectsBundle\Controller\Api\CustomObjectApiController::viewAction',
                 'method'     => 'GET',
             ],
+            'mautic_api_customobjecthistory' => [
+                'path'       => '/customobjects/{objectAlias}/history',
+                'controller' => 'MauticPlugin\CustomObjectsBundle\Controller\Api\CustomObjectApiController::historyAction',
+                'method'     => 'GET',
+            ],
             'mautic_api_customobjectdelete' => [
                 'path'       => '/customobjects/{objectAlias}',
                 'controller' => 'MauticPlugin\CustomObjectsBundle\Controller\Api\CustomObjectApiController::deleteAction',

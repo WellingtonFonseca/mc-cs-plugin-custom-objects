@@ -14,6 +14,7 @@ use MauticPlugin\CustomObjectsBundle\Exception\InUseException;
 use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
 use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectDefinitionExporter;
 use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectDefinitionImporter;
+use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectVersionManager;
 use MauticPlugin\CustomObjectsBundle\Model\CustomItemModel;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectPermissionProvider;
@@ -34,6 +35,7 @@ class CustomObjectApiController extends AbstractController
         private CustomObjectModel $customObjectModel,
         private CustomItemModel $customItemModel,
         private CustomObjectPermissionProvider $permissionProvider,
+        private CustomObjectVersionManager $versionManager,
     ) {
     }
 
@@ -81,6 +83,32 @@ class CustomObjectApiController extends AbstractController
         }
 
         return new JsonResponse($this->definitionWithIds($customObject));
+    }
+
+    /**
+     * GET /api/customobjects/{objectAlias}/history: every version of the object, newest first, each with its definition (same permission as view).
+     */
+    public function historyAction(string $objectAlias): JsonResponse
+    {
+        try {
+            $customObject = $this->customObjectModel->fetchEntityByAlias($objectAlias);
+            $this->permissionProvider->canView($customObject);
+        } catch (NotFoundException $e) {
+            return $this->errorResponse($e->getMessage(), Response::HTTP_NOT_FOUND);
+        } catch (ForbiddenException $e) {
+            return $this->errorResponse($e->getMessage(), Response::HTTP_FORBIDDEN);
+        }
+
+        return new JsonResponse([
+            'alias'   => $customObject->getAlias(),
+            'version' => $customObject->getVersion(),
+            'history' => array_map(static fn (array $row): array => [
+                'version'    => $row['version'],
+                'definition' => json_decode($row['json'], true),
+                'date'       => $row['date']?->format(DATE_ATOM),
+                'user'       => $row['user'],
+            ], $this->versionManager->history($customObject)),
+        ]);
     }
 
     public function deleteAction(Request $request, string $objectAlias): JsonResponse

@@ -6,6 +6,7 @@ namespace MauticPlugin\CustomObjectsBundle\Form\Type;
 
 use Mautic\CoreBundle\Form\Type\FormButtonsType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -35,6 +36,9 @@ class CustomObjectDefinitionImportType extends AbstractType
                 'readonly' => $options['confirming'] ? 'readonly' : null,
             ]),
         ]);
+
+        // a definition older than the object here is refused unless this is on (a rollback)
+        $builder->add('force', CheckboxType::class, ['label' => 'custom.object.import.force', 'required' => false, 'mapped' => false, 'data' => $options['force']]);
 
         $builder->add('confirmed', HiddenType::class, ['data' => $options['confirming'] ? '1' : '0', 'mapped' => false]);
 
@@ -80,7 +84,7 @@ class CustomObjectDefinitionImportType extends AbstractType
 
     public function configureOptions(\Symfony\Component\OptionsResolver\OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['cancel_onclick' => '', 'action' => '', 'confirming' => false, 'can_confirm' => true]);
+        $resolver->setDefaults(['cancel_onclick' => '', 'action' => '', 'confirming' => false, 'can_confirm' => true, 'force' => false]);
     }
 
     public function getBlockPrefix(): string

@@ -54,7 +54,8 @@ class CustomObjectDefinitionImporter
         private CorePermissions $security,
         private ValidatorInterface $validator,
         private EntityManagerInterface $entityManager,
-        private TranslatorInterface $translator
+        private TranslatorInterface $translator,
+        private CustomObjectVersionManager $versionManager
     ) {
     }
 
@@ -64,7 +65,47 @@ class CustomObjectDefinitionImporter
      *
      * @throws DefinitionImportException
      */
-    public function import(string $json, bool $apply = true, bool $createOnly = false): CustomObjectDefinitionImportResult
+    public function import(string $json, bool $apply = true, bool $createOnly = false, bool $force = false): CustomObjectDefinitionImportResult
+    {
+        $source   = $this->sourceVersion($json);
+        $existing = null !== $source && !$createOnly ? $this->findExisting((array) json_decode($json, true)) : null;
+        if ($existing instanceof CustomObject && $source < $existing->getVersion() && !$force) {
+            throw new DefinitionImportException([$this->t('custom.object.import.error.older', [
+                '%alias%'  => (string) $existing->getAlias(),
+                '%source%' => (string) $source,
+                '%target%' => (string) $existing->getVersion(),
+            ])]);
+        }
+
+        if (null === $source || !$apply) {
+            return $this->importDefinition($json, $apply, $createOnly);
+        }
+
+        // the target takes the version of the source (a clone of version 7 is at 7), with one history row, not one per save of the import
+        $result = $this->versionManager->withoutBump(fn (): CustomObjectDefinitionImportResult => $this->importDefinition($json, $apply, $createOnly));
+        $object = $result->getCustomObject();
+        if ($object->getVersion() !== $source) {
+            $this->versionManager->setVersion($object, $source);
+        } elseif ($result->isCreated() || [] !== $result->getAddedAliases() || [] !== $result->getOptionChanges()) {
+            $this->versionManager->storeCurrent($object);
+        }
+
+        return $result;
+    }
+
+    /**
+     * The `objectVersion` of the file (what the exporter writes), null when the file has none or it is not a positive integer (the
+     * validation then names it).
+     */
+    private function sourceVersion(string $json): ?int
+    {
+        $definition = json_decode($json, true);
+        $version    = is_array($definition) ? ($definition['objectVersion'] ?? null) : null;
+
+        return is_int($version) && $version >= 1 ? $version : null;
+    }
+
+    private function importDefinition(string $json, bool $apply, bool $createOnly): CustomObjectDefinitionImportResult
     {
         $definition = json_decode($json, true);
         if (!is_array($definition)) {
@@ -470,6 +511,10 @@ class CustomObjectDefinitionImporter
             $errors[] = $this->t('custom.object.import.error.format');
         } elseif (CustomObjectDefinitionExporter::VERSION !== ($definition['version'] ?? null)) {
             $errors[] = $this->t('custom.object.import.error.version', ['%version%' => (string) json_encode($definition['version'] ?? null)]);
+        }
+
+        if (isset($definition['objectVersion']) && (!is_int($definition['objectVersion']) || $definition['objectVersion'] < 1)) {
+            $errors[] = $this->t('custom.object.import.error.object_version');
         }
 
         foreach (['alias', 'nameSingular', 'namePlural'] as $key) {

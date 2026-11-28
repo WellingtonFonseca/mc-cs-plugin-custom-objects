@@ -13,7 +13,7 @@ use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
 use MauticPlugin\CustomObjectsBundle\Form\DataTransformer\OptionsToStringTransformer;
 use MauticPlugin\CustomObjectsBundle\Form\DataTransformer\ParamsToStringTransformer;
 use MauticPlugin\CustomObjectsBundle\Form\Type\CustomObjectType;
-use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectDefinitionExporter;
+use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectVersionManager;
 use MauticPlugin\CustomObjectsBundle\Helper\LockFlashMessageHelper;
 use MauticPlugin\CustomObjectsBundle\Model\CustomFieldModel;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
@@ -38,7 +38,7 @@ class SaveController extends AbstractFormController
         ParamsToStringTransformer $paramsToStringTransformer,
         OptionsToStringTransformer $optionsToStringTransformer,
         LockFlashMessageHelper $lockFlashMessageHelper,
-        CustomObjectDefinitionExporter $definitionExporter,
+        CustomObjectVersionManager $versionManager,
         ?int $objectId = null
     ): Response {
         $request = $this->getCurrentRequest();
@@ -74,8 +74,8 @@ class SaveController extends AbstractFormController
             ['action' => $action]
         );
 
-        // the Clone tab shows what is saved: read before the submit changes the entity, and only for an existing object
-        $definitionJson = $customObject->isNew() ? '' : $definitionExporter->toJson($customObject);
+        // the History tab shows what is saved: read before the submit changes the entity, and only for an existing object
+        $history = $customObject->isNew() ? [] : $versionManager->history($customObject);
 
         $postData = $request->get('custom_object');
 
@@ -120,7 +120,7 @@ class SaveController extends AbstractFormController
                     'customFields'        => $customFieldModel->fetchCustomFieldsForObject($customObject),
                     'deletedFields'       => [],
                     'form'                => $form->createView(),
-                    'definitionJson'      => $definitionJson,
+                    'history'             => $history,
                 ],
                 'contentTemplate' => '@CustomObjects/CustomObject/form.html.twig',
                 'passthroughVars' => [

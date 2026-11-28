@@ -122,6 +122,13 @@ class CustomObject extends FormEntity implements UniqueEntityInterface
     private $type = self::TYPE_MASTER;
 
     /**
+     * Integer version of the object: +1 on every movement (CustomObjectVersionManager); a cloned object takes the version of its source.
+     *
+     * @Groups({"custom_object:read"})
+     */
+    private int $version = 1;
+
+    /**
      * @var CustomObject|null
      *
      * @OneToOne(targetEntity="CustomObject")
@@ -157,6 +164,16 @@ class CustomObject extends FormEntity implements UniqueEntityInterface
         $this->customFields = new ArrayCollection();
     }
 
+    public function getVersion(): int
+    {
+        return $this->version;
+    }
+
+    public function setVersion(int $version): void
+    {
+        $this->version = $version;
+    }
+
     public function __clone()
     {
         $this->id    = null;
@@ -188,6 +205,10 @@ class CustomObject extends FormEntity implements UniqueEntityInterface
         $builder->addNullableField('description', Types::STRING, 'description');
         $builder->addNullableField('language', Types::STRING, 'lang');
         $builder->addNullableField('type', Types::INTEGER);
+        $builder->createField('version', Types::INTEGER)
+            ->columnName('object_version')
+            ->option('default', 1)
+            ->build();
 
         $builder->createOneToOne('relationshipObject', CustomObject::class)
             ->addJoinColumn('relationship_object', 'id', true, false, 'SET NULL')

@@ -9,7 +9,7 @@ use Mautic\CoreBundle\Form\Type\DateRangeType;
 use Mautic\CoreBundle\Model\AuditLogModel;
 use MauticPlugin\CustomObjectsBundle\Exception\ForbiddenException;
 use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
-use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectDefinitionExporter;
+use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectVersionManager;
 use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectDefinitionImportAlerts;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectPermissionProvider;
@@ -25,7 +25,7 @@ class ViewController extends CommonController
         AuditLogModel $auditLogModel,
         CustomObjectPermissionProvider $permissionProvider,
         CustomObjectRouteProvider $routeProvider,
-        CustomObjectDefinitionExporter $definitionExporter,
+        CustomObjectVersionManager $versionManager,
         int $objectId
     ): Response {
         $request = $this->getCurrentRequest();
@@ -67,7 +67,7 @@ class ViewController extends CommonController
                     'dateRangeForm' => $dateRangeForm->createView(),
                     'stats'         => $stats,
                     'logs'          => $auditLogs,
-                    'definitionJson' => $definitionExporter->toJson($customObject),
+                    'history'      => $versionManager->history($customObject),
                     // what an import of a definition just did to this object, shown once above the details
                     'importAlerts'  => $request->getSession()->getFlashBag()->get(CustomObjectDefinitionImportAlerts::SESSION_KEY),
                 ],
@@ -89,7 +89,7 @@ class ViewController extends CommonController
     public function detailsAction(
         CustomObjectModel $customObjectModel,
         CustomObjectPermissionProvider $permissionProvider,
-        CustomObjectDefinitionExporter $definitionExporter,
+        CustomObjectVersionManager $versionManager,
         int $objectId
     ): Response {
         try {
@@ -110,7 +110,7 @@ class ViewController extends CommonController
         }
 
         return $this->delegateView([
-            'viewParameters'  => ['customObject' => $customObject, 'canEdit' => $canEdit, 'definitionJson' => $definitionExporter->toJson($customObject)],
+            'viewParameters'  => ['customObject' => $customObject, 'canEdit' => $canEdit, 'history' => $versionManager->history($customObject)],
             'contentTemplate' => '@CustomObjects/CustomObject/details_modal.html.twig',
             'passthroughVars' => ['route' => false],
         ]);

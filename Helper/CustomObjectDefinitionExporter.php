@@ -31,6 +31,8 @@ class CustomObjectDefinitionExporter
         return [
             'format'            => self::FORMAT,
             'version'           => self::VERSION,
+            // the version of the OBJECT (CustomObjectVersionManager); `version` above is the version of the file format
+            'objectVersion'     => $customObject->getVersion(),
             'alias'             => $customObject->getAlias(),
             'nameSingular'      => $customObject->getNameSingular(),
             'namePlural'        => $customObject->getNamePlural(),

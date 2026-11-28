@@ -9,7 +9,7 @@ use MauticPlugin\CustomObjectsBundle\Entity\CustomObject;
 use MauticPlugin\CustomObjectsBundle\Exception\ForbiddenException;
 use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
 use MauticPlugin\CustomObjectsBundle\Form\Type\CustomObjectType;
-use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectDefinitionExporter;
+use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectVersionManager;
 use MauticPlugin\CustomObjectsBundle\Helper\LockFlashMessageHelper;
 use MauticPlugin\CustomObjectsBundle\Model\CustomFieldModel;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
@@ -53,7 +53,7 @@ class FormController extends AbstractFormController
         CustomObjectRouteProvider $routeProvider,
         CustomFieldTypeProvider $customFieldTypeProvider,
         CustomFieldModel $customFieldModel,
-        CustomObjectDefinitionExporter $definitionExporter,
+        CustomObjectVersionManager $versionManager,
         int $objectId
     ): Response {
         try {
@@ -85,7 +85,7 @@ class FormController extends AbstractFormController
             $customFieldModel,
             $customObject,
             $routeProvider->buildEditRoute($objectId),
-            $definitionExporter->toJson($customObject)
+            $versionManager->history($customObject)
         );
     }
 
@@ -124,7 +124,7 @@ class FormController extends AbstractFormController
         CustomFieldModel $customFieldModel,
         CustomObject $customObject,
         string $route,
-        string $definitionJson = ''
+        array $history = []
     ): Response {
         $form = $formFactory->create(
             CustomObjectType::class,
@@ -141,7 +141,7 @@ class FormController extends AbstractFormController
                     'customFields'        => $customFieldModel->fetchCustomFieldsForObject($customObject),
                     'deletedFields'       => [],
                     'form'                => $form->createView(),
-                    'definitionJson'      => $definitionJson,
+                    'history'             => $history,
                 ],
                 'contentTemplate' => '@CustomObjects/CustomObject/form.html.twig',
                 'passthroughVars' => [
