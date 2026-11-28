@@ -167,13 +167,12 @@ def main():
         is_api = f.parent.name == 'api'
         left, panels, heads = blocks(body, is_api)
         grupo = meta.get('grupo', '')
-        if grupo != cur and grupo in ('Visão geral', 'API') or (grupo and grupo != cur and not is_api):
-            side.append('<div class="group">%s</div>' % esc(grupo))
-        elif grupo != cur:
-            side.append('<div class="group" style="margin-top:10px">%s</div>' % esc(grupo))
+        if grupo != cur:
+            sub = is_api and grupo != 'API'
+            side.append('<div class="group"%s>%s</div>' % (' style="margin-top:10px"' if sub else '', esc(grupo)))
         cur = grupo
         if not is_api:
-            for n, (hid, t) in enumerate(heads):
+            for hid, t in heads:
                 side.append('<a href="#%s">%s</a>' % (hid, inline(t)))
             main_html.append('<div class="content">\n<div class="prose">\n<header>\n  <h1>%s</h1>\n  <div class="date">%s</div>\n</header>\n\n%s\n</div>\n' % (
                 inline(meta['titulo']), esc(site['subtitulo']), left))
