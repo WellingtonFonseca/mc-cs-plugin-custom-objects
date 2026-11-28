@@ -18,7 +18,12 @@ class CustomObjectsIntegrationTest extends TestCase
     private function integration(): CustomObjectsIntegration
     {
         // the constructor takes a fixed list of core services, not needed here
-        return (new \ReflectionClass(CustomObjectsIntegration::class))->newInstanceWithoutConstructor();
+        $integration = (new \ReflectionClass(CustomObjectsIntegration::class))->newInstanceWithoutConstructor();
+        // getFormNotes() reads the installed version from the Integration settings (Plugin row)
+        $settings    = new \ReflectionProperty(\Mautic\PluginBundle\Integration\AbstractIntegration::class, 'settings');
+        $settings->setValue($integration, new \Mautic\PluginBundle\Entity\Integration());
+
+        return $integration;
     }
 
     public function testItIsTheTileOfThePlugin(): void
