@@ -55,7 +55,7 @@ class ImportDefinitionController extends CommonController
         $form->handleRequest($request);
 
         $json      = (string) ($form->get('definition')->getData() ?? '');
-        $force     = (bool) $form->get('force')->getData();
+        $force     = '1' === (string) $form->get('force')->getData();
         $confirmed = '1' === (string) $form->get('confirmed')->getData();
 
         // the form's token: without it a page of another site could post an import for a logged-in admin
@@ -70,12 +70,14 @@ class ImportDefinitionController extends CommonController
         // first the check: what the import WOULD do, nothing saved; the person confirms it on the next submit
         if (!$confirmed) {
             try {
-                $check = $importer->import($json, false, false, $force);
+                $check = $importer->import($json, false, false, true);
             } catch (DefinitionImportException $e) {
                 return $this->renderImportForm($this->createImportForm($formFactory, $routeProvider, false, $json, true, $force), $routeProvider, $e->getErrors());
             }
 
             // an existing object that has every field of the file has nothing to confirm
+            // an older definition is shown as it WOULD be applied, and what confirms it is the red Forçar button
+            $force      = $check->isForced();
             $canConfirm = $check->isCreated() || [] !== $check->getAddedAliases() || [] !== $check->getOptionChanges() || $check->movesVersion();
 
             return $this->renderImportForm(

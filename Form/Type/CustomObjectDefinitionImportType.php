@@ -6,7 +6,6 @@ namespace MauticPlugin\CustomObjectsBundle\Form\Type;
 
 use Mautic\CoreBundle\Form\Type\FormButtonsType;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -37,8 +36,8 @@ class CustomObjectDefinitionImportType extends AbstractType
             ]),
         ]);
 
-        // a definition older than the object here is refused unless this is on (a rollback)
-        $builder->add('force', CheckboxType::class, ['label' => 'custom.object.import.force', 'required' => false, 'mapped' => false, 'data' => $options['force']]);
+        // the check of a definition older than the object here sets this: the confirm step is then a forced one (a rollback), a red Forçar button
+        $builder->add('force', HiddenType::class, ['data' => $options['force'] ? '1' : '0', 'mapped' => false]);
 
         $builder->add('confirmed', HiddenType::class, ['data' => $options['confirming'] ? '1' : '0', 'mapped' => false]);
 
@@ -46,11 +45,12 @@ class CustomObjectDefinitionImportType extends AbstractType
         // Limpar empties the text, makes it editable again and brings Conferir back, so another JSON can be pasted. A check that finds
         // nothing to do has the confirm button hidden, and Limpar is the way to try another file.
         $confirm = $options['confirming'] && $options['can_confirm'];
+        $force   = $confirm && $options['force'];
         $buttons = [
             'apply_text'     => false,
-            'save_text'      => $confirm ? 'custom.object.import.confirm' : 'custom.object.import.check',
-            'save_icon'      => $confirm ? 'ri-upload-2-line' : 'ri-search-line',
-            'save_class'     => 'btn btn-primary btn-save'.($options['confirming'] && !$options['can_confirm'] ? ' hide' : ''),
+            'save_text'      => $force ? 'custom.object.import.force_confirm' : ($confirm ? 'custom.object.import.confirm' : 'custom.object.import.check'),
+            'save_icon'      => $force ? 'ri-alert-line' : ($confirm ? 'ri-upload-2-line' : 'ri-search-line'),
+            'save_class'     => ($force ? 'btn btn-danger btn-save' : 'btn btn-primary btn-save').($options['confirming'] && !$options['can_confirm'] ? ' hide' : ''),
             'cancel_onclick' => $options['cancel_onclick'],
         ];
         if ($options['confirming']) {
@@ -75,9 +75,9 @@ class CustomObjectDefinitionImportType extends AbstractType
 
         return "var f = mQuery('form[name=custom_object_definition_import]');"
             ." f.find('textarea').val('').prop('readonly', false).removeAttr('readonly').focus();"
-            ." f.find('input[name\$=\"[confirmed]\"]').val('0');"
+            ." f.find('input[name\$=\"[confirmed]\"]').val('0'); f.find('input[name\$=\"[force]\"]').val('0');"
             ." mQuery('.custom-object-import-check, .custom-object-import-help, #custom-object-import-errors').hide();"
-            ." mQuery('.btn-save').removeClass('hide').html(".$label." + '<i class=\"ri-search-line\"></i>');"
+            ." mQuery('.btn-save').removeClass('hide btn-danger').addClass('btn-primary').html(".$label." + '<i class=\"ri-search-line\"></i>');"
             ." mQuery('.btn-reset').hide();"
             .' return false;';
     }

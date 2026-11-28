@@ -22,7 +22,8 @@ class CustomObjectVersion
         private int $version,
         private string $definition,
         private \DateTimeInterface $dateAdded,
-        private ?string $createdByUser = null
+        private ?string $createdByUser = null,
+        private ?string $note = null
     ) {
     }
 
@@ -41,6 +42,7 @@ class CustomObjectVersion
         $builder->createField('definition', Types::TEXT)->length(16777215)->build();
         $builder->addNamedField('dateAdded', Types::DATETIME_MUTABLE, 'date_added');
         $builder->addNullableField('createdByUser', Types::STRING, 'created_by_user');
+        $builder->addNullableField('note', Types::STRING);
     }
 
     public function getId(): ?int
@@ -66,6 +68,11 @@ class CustomObjectVersion
     public function getDateAdded(): \DateTimeInterface
     {
         return $this->dateAdded;
+    }
+
+    public function getNote(): ?string
+    {
+        return $this->note;
     }
 
     public function getCreatedByUser(): ?string

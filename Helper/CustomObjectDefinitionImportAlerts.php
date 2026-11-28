@@ -81,16 +81,24 @@ class CustomObjectDefinitionImportAlerts
             return [];
         }
 
-        $params = ['%name%' => $name, '%source%' => (string) $source, '%previous%' => (string) $result->getPreviousVersion()];
-        if (null === $result->getPreviousVersion()) {
-            return [$this->alert('info', 'custom.object.import.version_new'.$suffix, $params)];
+        $previous = $result->getPreviousVersion();
+        $items    = [];
+        if (null !== $previous) {
+            $items[] = $this->translator->trans('custom.object.import.version_current', ['%version%' => (string) $previous]);
+        }
+        $items[] = $this->translator->trans('custom.object.import.version_clone', ['%version%' => (string) $source]);
+
+        if (!$result->isForced()) {
+            return [$this->alert('info', 'custom.object.import.version_title', ['%name%' => $name], $items)];
         }
 
-        if ($result->isForced()) {
-            return [$this->alert('warning', 'custom.object.import.version_forced'.$suffix, $params)];
-        }
+        // an older version over a newer object: the number does not go back, the import is the next version (and the history says where it comes from)
+        $items[] = $this->translator->trans('custom.object.import.version_result', ['%version%' => (string) ((int) $previous + 1)]);
 
-        return [$this->alert('info', ($source === $result->getPreviousVersion() ? 'custom.object.import.version_same' : 'custom.object.import.version_up').$suffix, $params)];
+        return [
+            $this->alert('warning', 'custom.object.import.version_title', ['%name%' => $name], $items),
+            $this->alert('danger', 'custom.object.import.version_irreversible', []),
+        ];
     }
 
     /**

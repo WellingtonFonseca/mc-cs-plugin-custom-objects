@@ -89,10 +89,14 @@ class CustomObjectDefinitionImporter
         // the target takes the version of the source (a clone of version 7 is at 7), with one history row, not one per save of the import
         $result = $this->versionManager->withoutBump(fn (): CustomObjectDefinitionImportResult => $this->importDefinition($json, $apply, $createOnly));
         $object = $result->getCustomObject();
-        if ($object->getVersion() !== $source) {
-            $this->versionManager->setVersion($object, $source);
+        $note   = 'clone:'.$source;
+        if ($forced) {
+            // an older version over a newer object does NOT bring the old number back: it is the next version, and its history row says where it comes from
+            $this->versionManager->bump($object, $note);
+        } elseif ($object->getVersion() !== $source) {
+            $this->versionManager->setVersion($object, $source, $note);
         } elseif ($result->isCreated() || [] !== $result->getAddedAliases() || [] !== $result->getOptionChanges()) {
-            $this->versionManager->storeCurrent($object);
+            $this->versionManager->storeCurrent($object, $note);
         }
 
         return $result->withVersions($source, $previous, $forced);

@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Mautic\CoreBundle\Helper\UserHelper;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomObject;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomObjectVersion;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The integer version of a Custom Object and its history (one definition JSON per version). Any movement of the object (the object and its
@@ -22,7 +23,8 @@ class CustomObjectVersionManager
         private EntityManagerInterface $entityManager,
         private CustomObjectDefinitionExporter $exporter,
         private UserHelper $userHelper,
-        private CustomObjectVersionDiff $diff
+        private CustomObjectVersionDiff $diff,
+        private TranslatorInterface $translator
     ) {
     }
 
@@ -42,7 +44,10 @@ class CustomObjectVersionManager
         }
     }
 
-    public function bump(CustomObject $customObject): void
+    /**
+     * @param string|null $note where the version comes from, when it is not a plain edit: 'clone:N' (a clone of version N of the object)
+     */
+    public function bump(CustomObject $customObject, ?string $note = null): void
     {
         if ($this->suspended || null === $customObject->getId()) {
             return;
@@ -56,20 +61,20 @@ class CustomObjectVersionManager
         $version = (int) $connection->fetchOne(sprintf('SELECT object_version FROM %s WHERE id = :id', $this->objectTable()), ['id' => $customObject->getId()]);
 
         $customObject->setVersion($version);
-        $this->store($customObject);
+        $this->store($customObject, $note);
     }
 
     /**
      * The first row of the history of an object that was just created (it stays at its starting version).
      */
-    public function storeCurrent(CustomObject $customObject): void
+    public function storeCurrent(CustomObject $customObject, ?string $note = null): void
     {
         if (!$this->suspended && null !== $customObject->getId()) {
-            $this->store($customObject);
+            $this->store($customObject, $note);
         }
     }
 
-    public function setVersion(CustomObject $customObject, int $version): void
+    public function setVersion(CustomObject $customObject, int $version, ?string $note = null): void
     {
         $this->entityManager->getConnection()->executeStatement(
             sprintf('UPDATE %s SET object_version = :version WHERE id = :id', $this->objectTable()),
@@ -77,7 +82,7 @@ class CustomObjectVersionManager
         );
 
         $customObject->setVersion($version);
-        $this->store($customObject);
+        $this->store($customObject, $note);
     }
 
     /**
@@ -105,7 +110,7 @@ class CustomObjectVersionManager
                     'json'    => $row->getDefinition(),
                     'date'    => $row->getDateAdded(),
                     'user'    => $row->getCreatedByUser(),
-                    'alerts'  => [],
+                    'alerts'  => $this->noteAlerts($row->getNote()),
                 ];
             }
         }
@@ -117,14 +122,30 @@ class CustomObjectVersionManager
         // what each version changed in relation to the one before it (the oldest has nothing before it)
         foreach ($rows as $index => $row) {
             if (isset($rows[$index + 1])) {
-                $rows[$index]['alerts'] = $this->diff->diff((array) json_decode($rows[$index + 1]['json'], true), (array) json_decode($row['json'], true));
+                $changes = $this->diff->diff((array) json_decode($rows[$index + 1]['json'], true), (array) json_decode($row['json'], true));
+                // a clone with nothing different says where it comes from, not also that nothing changed
+                if ([] === $rows[$index]['alerts'] || 'info' !== $changes[0]['type'] || [] !== $changes[0]['items']) {
+                    $rows[$index]['alerts'] = array_merge($rows[$index]['alerts'], $changes);
+                }
             }
         }
 
         return $rows;
     }
 
-    private function store(CustomObject $customObject): void
+    /**
+     * @return array<int, array{type: string, message: string, items: array<int, string>}>
+     */
+    private function noteAlerts(?string $note): array
+    {
+        if (null !== $note && str_starts_with($note, 'clone:')) {
+            return [['type' => 'info', 'message' => $this->translator->trans('custom.object.history.clone', ['%version%' => substr($note, 6)]), 'items' => []]];
+        }
+
+        return [];
+    }
+
+    private function store(CustomObject $customObject, ?string $note = null): void
     {
         $user = $this->userHelper->getUser();
         $name = method_exists($user, 'getName') ? $user->getName() : null;
@@ -135,6 +156,7 @@ class CustomObjectVersionManager
             'definition'       => $this->exporter->toJson($customObject),
             'date_added'       => (new \DateTime('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s'),
             'created_by_user'  => is_string($name) && '' !== $name ? $name : null,
+            'note'             => $note,
         ]);
     }
 
