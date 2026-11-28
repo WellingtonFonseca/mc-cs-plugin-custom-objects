@@ -34,7 +34,7 @@ class GetCustomObjectDefinitionTool extends AbstractCustomObjectsTool
 
     public function description(): string
     {
-        return 'Get the definition (structure: object and fields, no items) of one Custom Object by alias, as the JSON of the Clone tab. Pass it to custom_objects_apply_definition of another instance. Read-only.';
+        return 'Get the definition (structure: object and fields, no items) of one Custom Object by alias, as the JSON of the Clone tab; it includes "objectVersion" (the current integer version of the object). Pass it to custom_objects_apply_definition of another instance. Read-only.';
     }
 
     public function inputSchema(): array
