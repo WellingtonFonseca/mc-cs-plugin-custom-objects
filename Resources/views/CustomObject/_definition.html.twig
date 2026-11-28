@@ -5,7 +5,7 @@
 {% for entry in history %}
     <div class="custom-object-history-version mb-md" data-version="{{ entry.version }}">
         <div class="row mb-sm">
-            <div class="col-sm-12">
+            <div class="col-sm-12" style="display:flex;flex-direction:row;align-items:center;gap:8px">
                 <span class="customobjects-badge customobjects-badge--version custom-object-history-badge"
                       title="{{ entry.date is not null ? entry.date|date('Y-m-d H:i') ~ (entry.user is not empty ? ' · ' ~ entry.user : '') : '' }}">
                     <i class="ri-git-commit-line" aria-hidden="true"></i>{{ 'custom.object.definition.version'|trans({'%version%': entry.version}) }}
