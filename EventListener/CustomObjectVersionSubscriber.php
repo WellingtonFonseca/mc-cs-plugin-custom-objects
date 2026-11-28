@@ -52,7 +52,7 @@ class CustomObjectVersionSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $this->versionManager->bump($event->getCustomObject());
+        $this->versionManager->bumpIfDefinitionChanged($event->getCustomObject());
     }
 
     /**

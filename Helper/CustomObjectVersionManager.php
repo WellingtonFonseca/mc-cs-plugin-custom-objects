@@ -50,6 +50,23 @@ class CustomObjectVersionManager
     /**
      * @param string|null $note where the version comes from, when it is not a plain edit: 'clone:N' (a clone of version N of the object)
      */
+    /**
+     * For the save of the object itself: saving it with nothing different (same fields, same options) is not a movement.
+     */
+    public function bumpIfDefinitionChanged(CustomObject $customObject): void
+    {
+        if ($this->suspended || null === $customObject->getId()) {
+            return;
+        }
+
+        $last = $this->lastStored($customObject);
+        if (null !== $last && $this->sameDefinition($last['definition'], $this->exporter->toJson($customObject))) {
+            return;
+        }
+
+        $this->bump($customObject);
+    }
+
     public function bump(CustomObject $customObject, ?string $note = null): void
     {
         if ($this->suspended || null === $customObject->getId()) {
@@ -167,12 +184,13 @@ class CustomObjectVersionManager
         $definition = $this->exporter->toJson($customObject);
         if (null === $note) {
             // the definition did not change (an item was edited): the last row only moves to the new number, no new row
-            $last = $this->entityManager->getConnection()->fetchAssociative(
-                sprintf('SELECT id, definition FROM %s WHERE custom_object_id = :id ORDER BY version DESC, id DESC LIMIT 1', $this->versionTable()),
-                ['id' => $customObject->getId()]
-            );
-            if (is_array($last) && $last['definition'] === $definition) {
-                $this->entityManager->getConnection()->update($this->versionTable(), ['version' => $customObject->getVersion()], ['id' => $last['id']]);
+            $last = $this->lastStored($customObject);
+            if (null !== $last && $this->sameDefinition($last['definition'], $definition)) {
+                $this->entityManager->getConnection()->update(
+                    $this->versionTable(),
+                    ['version' => $customObject->getVersion(), 'definition' => $definition],
+                    ['id' => $last['id']]
+                );
 
                 return;
             }
@@ -189,6 +207,31 @@ class CustomObjectVersionManager
             'created_by_user'  => is_string($name) && '' !== $name ? $name : null,
             'note'             => $note,
         ]);
+    }
+
+    /**
+     * @return array{id: mixed, definition: string}|null
+     */
+    private function lastStored(CustomObject $customObject): ?array
+    {
+        $last = $this->entityManager->getConnection()->fetchAssociative(
+            sprintf('SELECT id, definition FROM %s WHERE custom_object_id = :id ORDER BY version DESC, id DESC LIMIT 1', $this->versionTable()),
+            ['id' => $customObject->getId()]
+        );
+
+        return is_array($last) ? $last : null;
+    }
+
+    /**
+     * Two definitions are the same when only the number of the version differs (the JSON carries it).
+     */
+    private function sameDefinition(string $a, string $b): bool
+    {
+        $a = (array) json_decode($a, true);
+        $b = (array) json_decode($b, true);
+        unset($a['objectVersion'], $b['objectVersion']);
+
+        return $a === $b;
     }
 
     private function objectTable(): string
