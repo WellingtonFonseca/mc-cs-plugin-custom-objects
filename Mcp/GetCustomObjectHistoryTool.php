@@ -6,6 +6,7 @@ namespace MauticPlugin\CustomObjectsBundle\Mcp;
 
 use MauticPlugin\CustomObjectsBundle\Controller\Api\CustomObjectApiController;
 use MauticPlugin\CustomObjectsBundle\Exception\ForbiddenException;
+use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectPermissionProvider;
 
 /**
  * Wraps GET /api/customobjects/{objectAlias}/history (Controller/Api/CustomObjectApiController.php::historyAction), so the permission
@@ -13,8 +14,10 @@ use MauticPlugin\CustomObjectsBundle\Exception\ForbiddenException;
  */
 class GetCustomObjectHistoryTool extends AbstractCustomObjectsTool
 {
-    public function __construct(private CustomObjectApiController $controller)
-    {
+    public function __construct(
+        private CustomObjectApiController $controller,
+        private CustomObjectPermissionProvider $permissionProvider,
+    ) {
     }
 
     public function name(): string
