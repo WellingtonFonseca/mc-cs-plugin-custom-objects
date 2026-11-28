@@ -33,27 +33,27 @@ class CustomObjectEditApiController extends AbstractController
 
     public function editObjectAction(Request $request, string $objectAlias): JsonResponse
     {
-        return $this->handle($request, $objectAlias, null, fn (CustomObject $object, array $body, bool $dryRun): array => $this->editor->editObject($object, $body, $dryRun));
+        return $this->handle($request, $objectAlias, null, fn (CustomObject $object, array $body, bool $dryRun, ?CustomField $field, bool $confirmDataLoss): array => $this->editor->editObject($object, $body, $dryRun));
     }
 
     public function editFieldAction(Request $request, string $objectAlias, string $fieldAlias): JsonResponse
     {
-        return $this->handle($request, $objectAlias, $fieldAlias, fn (CustomObject $object, array $body, bool $dryRun, ?CustomField $field): array => $this->editor->editField(
+        return $this->handle($request, $objectAlias, $fieldAlias, fn (CustomObject $object, array $body, bool $dryRun, ?CustomField $field, bool $confirmDataLoss): array => $this->editor->editField(
             $object,
             $field,
             $body,
             $dryRun,
-            $this->flag($request, $body, 'confirmDataLoss', false)
+            $confirmDataLoss
         ));
     }
 
     public function deleteFieldAction(Request $request, string $objectAlias, string $fieldAlias): JsonResponse
     {
-        return $this->handle($request, $objectAlias, $fieldAlias, fn (CustomObject $object, array $body, bool $dryRun, ?CustomField $field): array => $this->editor->deleteField(
+        return $this->handle($request, $objectAlias, $fieldAlias, fn (CustomObject $object, array $body, bool $dryRun, ?CustomField $field, bool $confirmDataLoss): array => $this->editor->deleteField(
             $object,
             $field,
             $dryRun,
-            $this->flag($request, $body, 'confirmDataLoss', false)
+            $confirmDataLoss
         ), false);
     }
 
@@ -83,10 +83,11 @@ class CustomObjectEditApiController extends AbstractController
         }
 
         $dryRun = $this->flag($request, $body, 'dryRun', true);
+        $confirmDataLoss = $this->flag($request, $body, 'confirmDataLoss', false);
         unset($body['dryRun'], $body['confirmDataLoss']);
 
         try {
-            return new JsonResponse($edit($customObject, $body, $dryRun, $field));
+            return new JsonResponse($edit($customObject, $body, $dryRun, $field, $confirmDataLoss));
         } catch (DefinitionEditException $e) {
             return new JsonResponse(
                 ['errors' => array_map(static fn (string $message): array => ['message' => $message], $e->getErrors())],

@@ -138,10 +138,21 @@ class CustomObjectDefinitionEditor
         }
         if (array_key_exists('defaultValue', $changes)) {
             $default = $changes['defaultValue'];
-            if (null !== $default && !is_string($default) && !is_array($default) && !is_scalar($default)) {
+            $isList  = in_array($newType, ['multiselect', 'checkbox_group'], true);
+            if (null !== $default && !is_scalar($default) && !is_array($default)) {
                 $errors[] = '"defaultValue" must be a text, a list of values (multiselect) or null.';
+            } elseif (is_array($default) && !$isList) {
+                $errors[] = sprintf('"defaultValue" must be a single value for a %s field, not a list.', $newType);
+            } elseif (is_array($default) && array_filter($default, static fn ($v): bool => !is_scalar($v))) {
+                $errors[] = '"defaultValue" must be a list of text values.';
             } else {
-                $stored = null === $default || '' === $default ? null : (is_array($default) ? (string) json_encode(array_values($default)) : (string) $default);
+                if (is_array($default)) {
+                    $default = array_map('strval', array_values($default));
+                } elseif ($isList && null !== $default && '' !== $default) {
+                    $default = [(string) $default];
+                }
+                $empty  = null === $default || '' === $default || [] === $default;
+                $stored = $empty ? null : (is_array($default) ? (string) json_encode($default) : (string) $default);
                 $this->diffInto($diff, 'defaultValue', $field->getStoredDefaultValue(), $stored);
             }
         }
@@ -181,10 +192,11 @@ class CustomObjectDefinitionEditor
 
         // the type change keeps every value (lossless by the rules above), so only the removed options can lose data
         $effectiveDefault = array_key_exists('defaultValue', $diff) ? $diff['defaultValue']['to'] : $field->getStoredDefaultValue();
-        if (null !== $finalOptions && null !== $effectiveDefault) {
-            $default = json_decode((string) $effectiveDefault, true);
-            $values  = is_array($default) ? $default : [(string) $effectiveDefault];
-            if ([] !== array_diff(array_map('strval', $values), array_map('strval', array_keys($finalOptions)))) {
+        if (array_key_exists('defaultValue', $changes) && null !== $effectiveDefault && in_array($newType, ['select', 'multiselect', 'radio_group', 'checkbox_group'], true)) {
+            $validOptions = null !== $finalOptions ? array_keys($finalOptions) : array_map(static fn ($option): string => (string) $option->getValue(), $field->getOptions()->toArray());
+            $default      = json_decode((string) $effectiveDefault, true);
+            $values       = is_array($default) ? $default : [(string) $effectiveDefault];
+            if ([] !== array_diff(array_map('strval', $values), array_map('strval', $validOptions))) {
                 throw new DefinitionEditException(['The default value is not one of the options.']);
             }
         }
