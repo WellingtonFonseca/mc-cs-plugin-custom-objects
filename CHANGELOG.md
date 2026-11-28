@@ -5,6 +5,7 @@ Só as mudanças feitas neste fork, a partir de 2026-08-24 (o que veio do plugin
 ## 2026-11-28 · v0.0.33
 <!-- v0.1.0 -->
 <!-- v0.2.0 -->
+<!-- v0.3.0 -->
 - Custom Objects agora têm versão (número inteiro, começa em 1 nos objetos que já existem) e histórico. A versão sobe 1 a cada movimentação: salvar o objeto ou os campos com alguma diferença, criar, editar, apagar, ligar ou desligar um item. O histórico guarda a definição (JSON) de cada versão
 - A aba Clonar do Custom Object virou a aba Histórico: para cada versão, um selo com o número da versão e o botão de copiar, e abaixo o JSON de clonagem daquela versão. O JSON agora leva a versão do objeto (objectVersion)
 - Ao importar uma definição, o objeto novo fica na versão do original (clone da versão 7 fica na 7). Se a definição é mais antiga que o objeto da instância, a importação é recusada com aviso; dá para forçar (botão vermelho Forçar), útil para voltar atrás. Forçar não volta o número: vira a próxima versão
