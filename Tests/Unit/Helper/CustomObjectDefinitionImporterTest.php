@@ -16,6 +16,7 @@ use MauticPlugin\CustomObjectsBundle\Exception\DefinitionImportException;
 use MauticPlugin\CustomObjectsBundle\Exception\ForbiddenException;
 use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
 use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectDefinitionImporter;
+use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectVersionManager;
 use MauticPlugin\CustomObjectsBundle\Model\CustomItemModel;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomFieldTypeProvider;
@@ -132,7 +133,8 @@ class CustomObjectDefinitionImporterTest extends TestCase
             $this->security,
             $this->validator,
             $this->entityManager,
-            $this->translator
+            $this->translator,
+            $this->createMock(CustomObjectVersionManager::class)
         );
 
         $this->model->method('save')->willReturnArgument(0);
@@ -926,7 +928,8 @@ class CustomObjectDefinitionImporterTest extends TestCase
             $this->security,
             $validator,
             $this->entityManager,
-            $this->translator
+            $this->translator,
+            $this->createMock(CustomObjectVersionManager::class)
         );
         $this->model->expects($this->never())->method('save');
 
@@ -975,7 +978,8 @@ class CustomObjectDefinitionImporterTest extends TestCase
             $security,
             $this->validator,
             $this->entityManager,
-            $this->translator
+            $this->translator,
+            $this->createMock(CustomObjectVersionManager::class)
         );
         $this->categoryModel->expects($this->never())->method('saveEntity');
         $definition             = $this->definition();

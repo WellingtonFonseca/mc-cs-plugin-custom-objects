@@ -17,6 +17,7 @@ use MauticPlugin\CustomObjectsBundle\Exception\InUseException;
 use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
 use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectDefinitionExporter;
 use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectDefinitionImporter;
+use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectVersionManager;
 use MauticPlugin\CustomObjectsBundle\Model\CustomItemModel;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Repository\CustomItemRepository;
@@ -45,6 +46,9 @@ final class CustomObjectApiControllerTest extends TestCase
     /** @var CustomItemModel|MockObject */
     private $itemModel;
 
+    /** @var CustomObjectVersionManager|MockObject */
+    private $versionManager;
+
     private CustomObjectApiController $controller;
 
     protected function setUp(): void
@@ -53,13 +57,15 @@ final class CustomObjectApiControllerTest extends TestCase
         $this->model              = $this->createMock(CustomObjectModel::class);
         $this->itemModel          = $this->createMock(CustomItemModel::class);
         $this->permissionProvider = $this->createMock(CustomObjectPermissionProvider::class);
+        $this->versionManager     = $this->createMock(CustomObjectVersionManager::class);
 
         $this->controller = new CustomObjectApiController(
             $this->importer,
             new CustomObjectDefinitionExporter(),
             $this->model,
             $this->itemModel,
-            $this->permissionProvider
+            $this->permissionProvider,
+            $this->versionManager
         );
     }
 
@@ -206,6 +212,52 @@ final class CustomObjectApiControllerTest extends TestCase
 
         $this->assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode());
         $this->assertStringContainsString('was not found', $this->body($response)['errors'][0]['message']);
+    }
+
+    public function testHistoryWithoutViewPermissionIs403ForAnExistingAliasAndNeverReadsHistory(): void
+    {
+        $this->permissionProvider->method('canViewAtAll')->willThrowException(new ForbiddenException('view'));
+        $this->model->expects($this->never())->method('fetchEntityByAlias');
+        $this->versionManager->expects($this->never())->method('history');
+
+        $this->assertSame(Response::HTTP_FORBIDDEN, $this->controller->historyAction('prova')->getStatusCode());
+    }
+
+    public function testHistoryWithoutViewPermissionOfAnUnknownAliasIs403Not404(): void
+    {
+        $this->permissionProvider->method('canViewAtAll')->willThrowException(new ForbiddenException('view'));
+        $this->model->method('fetchEntityByAlias')->willThrowException(new NotFoundException('not found'));
+
+        $this->assertSame(Response::HTTP_FORBIDDEN, $this->controller->historyAction('nope')->getStatusCode());
+    }
+
+    public function testHistoryOfAnUnknownAliasWithPermissionIs404(): void
+    {
+        $this->permissionProvider->expects($this->once())->method('canViewAtAll');
+        $this->model->method('fetchEntityByAlias')->willThrowException(new NotFoundException('Custom Object with alias = x was not found'));
+
+        $this->assertSame(Response::HTTP_NOT_FOUND, $this->controller->historyAction('x')->getStatusCode());
+    }
+
+    public function testHistoryAnswers200WithEveryVersionAndItsDefinition(): void
+    {
+        $object = $this->customObject();
+        $this->permissionProvider->expects($this->once())->method('canViewAtAll');
+        $this->model->method('fetchEntityByAlias')->willReturn($object);
+        $this->versionManager->method('history')->with($object)->willReturn([
+            ['version' => 2, 'json' => '{"alias":"prova","labelSingular":"B"}', 'date' => new \DateTimeImmutable('2026-11-28T10:00:00+00:00'), 'user' => 'admin'],
+            ['version' => 1, 'json' => '{"alias":"prova","labelSingular":"A"}', 'date' => null, 'user' => null],
+        ]);
+
+        $response = $this->controller->historyAction('prova');
+        $body     = $this->body($response);
+
+        $this->assertSame(Response::HTTP_OK, $response->getStatusCode());
+        $this->assertSame('prova', $body['alias']);
+        $this->assertSame([2, 1], array_column($body['history'], 'version'));
+        $this->assertSame('B', $body['history'][0]['definition']['labelSingular']);
+        $this->assertSame('admin', $body['history'][0]['user']);
+        $this->assertNull($body['history'][1]['date']);
     }
 
     public function testDeleteRemovesTheObjectAfterTheChecks(): void

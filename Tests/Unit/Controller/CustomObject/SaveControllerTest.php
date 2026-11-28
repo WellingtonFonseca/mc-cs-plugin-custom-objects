@@ -11,7 +11,7 @@ use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
 use MauticPlugin\CustomObjectsBundle\Form\DataTransformer\OptionsToStringTransformer;
 use MauticPlugin\CustomObjectsBundle\Form\DataTransformer\ParamsToStringTransformer;
 use MauticPlugin\CustomObjectsBundle\Form\Type\CustomObjectType;
-use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectDefinitionExporter;
+use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectVersionManager;
 use MauticPlugin\CustomObjectsBundle\Helper\LockFlashMessageHelper;
 use MauticPlugin\CustomObjectsBundle\Model\CustomFieldModel;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
@@ -66,7 +66,7 @@ class SaveControllerTest extends ControllerTestCase
         $this->paramsToStringTransformer  = $this->createMock(ParamsToStringTransformer::class);
         $this->optionsToStringTransformer = $this->createMock(OptionsToStringTransformer::class);
         $this->lockFlashMessageHelper     = $this->createMock(LockFlashMessageHelper::class);
-        $this->definitionExporter         = $this->createMock(CustomObjectDefinitionExporter::class);
+        $this->definitionExporter         = $this->createMock(CustomObjectVersionManager::class);
         $this->request                    = $this->createMock(Request::class);
         $this->customObject               = $this->createMock(CustomObject::class);
         $this->form                       = $this->createMock(FormInterface::class);
@@ -411,7 +411,7 @@ class SaveControllerTest extends ControllerTestCase
             ->method('save');
 
         $this->definitionExporter->expects($this->never())
-            ->method('toJson');
+            ->method('history');
 
         $this->customFieldModel->expects($this->once())
             ->method('fetchCustomFieldsForObject')
@@ -435,7 +435,7 @@ class SaveControllerTest extends ControllerTestCase
         );
     }
 
-    public function testSaveActionForExistingCustomObjectWithInvalidFormExportsTheSavedDefinitionBeforeTheSubmit(): void
+    public function testSaveActionForExistingCustomObjectWithInvalidFormReadsTheHistoryBeforeTheSubmit(): void
     {
         $calls = [];
 
@@ -454,12 +454,12 @@ class SaveControllerTest extends ControllerTestCase
         $this->request->method('get')->willReturnMap([['custom_object', null, []]]);
 
         $this->definitionExporter->expects($this->once())
-            ->method('toJson')
+            ->method('history')
             ->with($this->customObject)
-            ->willReturnCallback(function () use (&$calls): string {
-                $calls[] = 'toJson';
+            ->willReturnCallback(function () use (&$calls): array {
+                $calls[] = 'history';
 
-                return '{"alias":"saved"}';
+                return [];
             });
 
         $this->form->expects($this->once())
@@ -487,6 +487,6 @@ class SaveControllerTest extends ControllerTestCase
             self::OBJECT_ID
         );
 
-        $this->assertSame(['toJson', 'submit'], $calls);
+        $this->assertSame(['history', 'submit'], $calls);
     }
 }

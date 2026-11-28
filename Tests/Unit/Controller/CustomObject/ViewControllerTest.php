@@ -10,7 +10,7 @@ use MauticPlugin\CustomObjectsBundle\Controller\CustomObject\ViewController;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomObject;
 use MauticPlugin\CustomObjectsBundle\Exception\ForbiddenException;
 use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
-use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectDefinitionExporter;
+use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectVersionManager;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectPermissionProvider;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectRouteProvider;
@@ -54,7 +54,7 @@ class ViewControllerTest extends ControllerTestCase
         $this->auditLog           = $this->createMock(AuditLogModel::class);
         $this->permissionProvider = $this->createMock(CustomObjectPermissionProvider::class);
         $this->routeProvider      = $this->createMock(CustomObjectRouteProvider::class);
-        $this->definitionExporter = $this->createMock(CustomObjectDefinitionExporter::class);
+        $this->definitionExporter = $this->createMock(CustomObjectVersionManager::class);
         $this->requestStack       = $this->createMock(RequestStack::class);
         $this->request            = $this->createMock(Request::class);
         $this->formFactory        = $this->createMock(FormFactoryInterface::class);
