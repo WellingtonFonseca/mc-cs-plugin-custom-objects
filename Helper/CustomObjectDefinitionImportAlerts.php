@@ -22,7 +22,7 @@ class CustomObjectDefinitionImportAlerts
     /**
      * @param bool $preview the check shown BEFORE the person confirms: the same facts, in the future tense, and a new object lists its fields
      *
-     * @return array<int, array{type: string, message: string, items: string[]}>
+     * @return array<int, array{type: string, message: string, items: array<int, string|array{name: string, lines: string[]}>}>
      */
     public function fromResult(CustomObjectDefinitionImportResult $result, bool $preview = false): array
     {
@@ -38,9 +38,20 @@ class CustomObjectDefinitionImportAlerts
             $alerts[] = $this->alert('success', 'custom.object.import.added'.$suffix, ['%name%' => $name], $result->getAddedAliases());
         }
 
-        if (!$result->isCreated() && [] !== $result->getOptionChanges()) {
-            $alerts[] = $this->alert('success', 'custom.object.import.options'.$suffix, ['%name%' => $name], $result->getOptionChanges());
+        // the options of the select and multiselect fields the object has: green added, yellow changed, red removed, by field
+        if (!$result->isCreated() && [] !== $result->getOptionDelta()) {
+            foreach (['added' => 'success', 'changed' => 'warning', 'removed' => 'danger'] as $kind => $type) {
+                $groups = [];
+                foreach ($result->getOptionDelta()[$kind] ?? [] as $alias => $lines) {
+                    $groups[] = ['name' => (string) $alias, 'lines' => $lines];
+                }
+                if ([] !== $groups) {
+                    $alerts[] = $this->alert($type, 'custom.object.import.option_'.$kind.$suffix, ['%name%' => $name], $groups);
+                }
+            }
         }
+
+        $alerts = array_merge($alerts, $this->versionAlerts($result, $name, $suffix));
 
         if (null !== $result->getCreatedCategory()) {
             $alerts[] = $this->alert('info', 'custom.object.import.category'.$suffix, ['%name%' => $result->getCreatedCategory()]);
@@ -58,10 +69,35 @@ class CustomObjectDefinitionImportAlerts
     }
 
     /**
-     * @param string[] $params
-     * @param string[] $items  shown as a bulleted list under the message
+     * The version of the file against the one of the object here: a new object takes it, an existing one goes to it, an older file forced over
+     * a newer object is a rollback (the import only adds fields, so it moves the number and the history, not the fields).
      *
-     * @return array{type: string, message: string, items: string[]}
+     * @return array<int, array{type: string, message: string, items: array<int, string|array{name: string, lines: string[]}>}>
+     */
+    private function versionAlerts(CustomObjectDefinitionImportResult $result, string $name, string $suffix): array
+    {
+        $source = $result->getSourceVersion();
+        if (null === $source) {
+            return [];
+        }
+
+        $params = ['%name%' => $name, '%source%' => (string) $source, '%previous%' => (string) $result->getPreviousVersion()];
+        if (null === $result->getPreviousVersion()) {
+            return [$this->alert('info', 'custom.object.import.version_new'.$suffix, $params)];
+        }
+
+        if ($result->isForced()) {
+            return [$this->alert('warning', 'custom.object.import.version_forced'.$suffix, $params)];
+        }
+
+        return [$this->alert('info', ($source === $result->getPreviousVersion() ? 'custom.object.import.version_same' : 'custom.object.import.version_up').$suffix, $params)];
+    }
+
+    /**
+     * @param string[] $params
+     * @param array<int, string|array{name: string, lines: string[]}> $items shown as a bulleted list under the message (a group: its name and its lines)
+     *
+     * @return array{type: string, message: string, items: array<int, string|array{name: string, lines: string[]}>}
      */
     private function alert(string $type, string $id, array $params, array $items = []): array
     {

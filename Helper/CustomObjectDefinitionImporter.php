@@ -77,8 +77,13 @@ class CustomObjectDefinitionImporter
             ])]);
         }
 
+        $previous = $existing instanceof CustomObject ? $existing->getVersion() : null;
+        $forced   = $existing instanceof CustomObject && $source < $existing->getVersion();
+
         if (null === $source || !$apply) {
-            return $this->importDefinition($json, $apply, $createOnly);
+            $result = $this->importDefinition($json, $apply, $createOnly);
+
+            return null === $source ? $result : $result->withVersions($source, $previous, $forced);
         }
 
         // the target takes the version of the source (a clone of version 7 is at 7), with one history row, not one per save of the import
@@ -90,7 +95,7 @@ class CustomObjectDefinitionImporter
             $this->versionManager->storeCurrent($object);
         }
 
-        return $result;
+        return $result->withVersions($source, $previous, $forced);
     }
 
     /**
@@ -214,6 +219,7 @@ class CustomObjectDefinitionImporter
         $required     = [];
         $mismatches   = [];
         $optionSync   = [];
+        $optionDelta  = ['added' => [], 'changed' => [], 'removed' => []];
         $finalOptions = [];
         foreach ($fields as $rawField) {
             $alias = $rawField['alias'];
@@ -228,6 +234,11 @@ class CustomObjectDefinitionImporter
                     $sync = $this->syncOptions($existingFields[$alias], $rawField);
                     if (null !== $sync) {
                         $optionSync           = array_merge($optionSync, $sync['changes']);
+                        foreach ($sync['delta'] as $kind => $lines) {
+                            if ([] !== $lines) {
+                                $optionDelta[$kind][(string) $alias] = $lines;
+                            }
+                        }
                         $finalOptions[$alias] = $sync['options'];
                     }
                 }
@@ -267,7 +278,7 @@ class CustomObjectDefinitionImporter
         // again until it has a value, which is said to who imports
         $requiredWithItems = [] !== $required && $this->hasItems($customObject) ? $required : [];
 
-        return new CustomObjectDefinitionImportResult($customObject, false, $added, $mismatches, $requiredWithItems, null, $optionSync);
+        return new CustomObjectDefinitionImportResult($customObject, false, $added, $mismatches, $requiredWithItems, null, $optionSync, $optionDelta);
     }
 
     /**
@@ -278,7 +289,7 @@ class CustomObjectDefinitionImporter
      *
      * @param mixed[] $raw
      *
-     * @return array{changes: string[], options: array<int, array{label: string, value: string}>}|null null when the field has no options
+     * @return array{changes: string[], options: array<int, array{label: string, value: string}>, delta: array<string, string[]>}|null null when the field has no options
      */
     private function syncOptions(CustomField $field, array $raw): ?array
     {
@@ -295,6 +306,7 @@ class CustomObjectDefinitionImporter
         }
 
         $changes = [];
+        $delta   = ['added' => [], 'changed' => [], 'removed' => []];
         $final   = [];
         foreach ($options as $option) {
             if (!is_array($option) || !isset($option['label'], $option['value'])) {
@@ -303,16 +315,19 @@ class CustomObjectDefinitionImporter
             $label = (string) $option['label'];
             $value = (string) $option['value'];
             if (!isset($labels[$value])) {
-                $changes[] = '+ '.$label;
+                $changes[]        = '+ '.$label;
+                $delta['added'][] = '"'.$label.'"';
             } elseif ($labels[$value] !== $label) {
-                $changes[] = $labels[$value].' → '.$label;
+                $changes[]          = $labels[$value].' → '.$label;
+                $delta['changed'][] = '"'.$labels[$value].'" → "'.$label.'"';
             }
             $final[$value] = ['label' => $label, 'value' => $value];
         }
 
         foreach ($labels as $value => $label) {
             if (!isset($final[$value])) {
-                $changes[] = '- '.$label;
+                $changes[]          = '- '.$label;
+                $delta['removed'][] = '"'.$label.'"';
             }
         }
 
@@ -321,12 +336,13 @@ class CustomObjectDefinitionImporter
         $kept   = array_map('strval', $kept);
         $wanted = array_values(array_filter(array_map('strval', array_keys($final)), static fn (string $value): bool => isset($labels[$value])));
         if ($kept !== $wanted) {
-            $changes[] = $this->t('custom.object.import.options_reordered');
+            $changes[]          = $this->t('custom.object.import.options_reordered');
+            $delta['changed'][] = $this->t('custom.object.import.options_reordered');
         }
 
         $summary = [] === $changes ? [] : [$this->t('custom.object.import.options_changed', ['%alias%' => (string) $field->getAlias(), '%options%' => implode(', ', $changes)])];
 
-        return ['changes' => $summary, 'options' => array_values($final)];
+        return ['changes' => $summary, 'options' => array_values($final), 'delta' => $delta];
     }
 
     /**

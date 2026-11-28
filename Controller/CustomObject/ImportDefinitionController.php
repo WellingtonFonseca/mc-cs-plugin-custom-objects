@@ -76,7 +76,7 @@ class ImportDefinitionController extends CommonController
             }
 
             // an existing object that has every field of the file has nothing to confirm
-            $canConfirm = $check->isCreated() || [] !== $check->getAddedAliases() || [] !== $check->getOptionChanges();
+            $canConfirm = $check->isCreated() || [] !== $check->getAddedAliases() || [] !== $check->getOptionChanges() || $check->movesVersion();
 
             return $this->renderImportForm(
                 $this->createImportForm($formFactory, $routeProvider, true, $json, $canConfirm, $force),
