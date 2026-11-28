@@ -53,6 +53,11 @@ class CustomObjectDefinitionImportAlerts
 
         $alerts = array_merge($alerts, $this->versionAlerts($result, $name, $suffix));
 
+        // the warning of an irreversible rollback comes first, with its title
+        if ($result->isForced()) {
+            array_unshift($alerts, $this->alert('danger', 'custom.object.import.version_irreversible', [], [], $this->translator->trans('custom.object.import.version_irreversible.title')));
+        }
+
         if (null !== $result->getCreatedCategory()) {
             $alerts[] = $this->alert('info', 'custom.object.import.category'.$suffix, ['%name%' => $result->getCreatedCategory()]);
         }
@@ -95,20 +100,17 @@ class CustomObjectDefinitionImportAlerts
         // an older version over a newer object: the number does not go back, the import is the next version (and the history says where it comes from)
         $items[] = $this->translator->trans('custom.object.import.version_result', ['%version%' => (string) ((int) $previous + 1)]);
 
-        return [
-            $this->alert('warning', 'custom.object.import.version_title', ['%name%' => $name], $items),
-            $this->alert('danger', 'custom.object.import.version_irreversible', []),
-        ];
+        return [$this->alert('warning', 'custom.object.import.version_title', ['%name%' => $name], $items)];
     }
 
     /**
      * @param string[] $params
      * @param array<int, string|array{name: string, lines: string[]}> $items shown as a bulleted list under the message (a group: its name and its lines)
      *
-     * @return array{type: string, message: string, items: array<int, string|array{name: string, lines: string[]}>}
+     * @return array{type: string, message: string, items: array<int, string|array{name: string, lines: string[]}>, title?: string}
      */
-    private function alert(string $type, string $id, array $params, array $items = []): array
+    private function alert(string $type, string $id, array $params, array $items = [], ?string $title = null): array
     {
-        return ['type' => $type, 'message' => $this->translator->trans($id, $params), 'items' => $items];
+        return ['type' => $type, 'message' => $this->translator->trans($id, $params), 'items' => $items] + (null === $title ? [] : ['title' => $title]);
     }
 }
