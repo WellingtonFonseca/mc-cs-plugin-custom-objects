@@ -91,6 +91,8 @@ class CustomObjectApiController extends AbstractController
     public function historyAction(string $objectAlias): JsonResponse
     {
         try {
+            // before the lookup: 403 before 404, so a caller without permission cannot probe aliases
+            $this->permissionProvider->canViewAtAll();
             $customObject = $this->customObjectModel->fetchEntityByAlias($objectAlias);
             $this->permissionProvider->canView($customObject);
         } catch (NotFoundException $e) {
