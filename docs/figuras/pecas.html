@@ -1,0 +1,65 @@
+<div class="figure">
+<svg viewBox="0 0 1100 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Custom Object, itens e contatos">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f6feb"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill:#fff; stroke:#1f6feb; stroke-width:2.5; }
+    .head { fill:#1f6feb; }
+    .ht { fill:#fff; font:600 20px "Segoe UI", Arial, sans-serif; }
+    .t { fill:#1f2328; font:17px "Segoe UI", Arial, sans-serif; }
+    .s { fill:#59636e; font:15px "Segoe UI", Arial, sans-serif; }
+    .lbl { fill:#1f6feb; font:600 16px "Segoe UI", Arial, sans-serif; }
+    .ln { stroke:#1f6feb; stroke-width:2.5; fill:none; }
+  </style>
+  <!-- Custom Object -->
+  <rect class="box" x="20" y="60" width="290" height="250" rx="10"/>
+  <rect class="head" x="20" y="60" width="290" height="50" rx="10"/>
+  <rect class="head" x="20" y="95" width="290" height="15"/>
+  <text class="ht" x="40" y="93">Custom Object (modelo)</text>
+  <text class="t" x="40" y="140">Ex.: "Matrícula"</text>
+  <text class="s" x="40" y="172">Campos:</text>
+  <text class="t" x="55" y="200">&#8226; Curso</text>
+  <text class="t" x="55" y="228">&#8226; RA</text>
+  <text class="t" x="55" y="256">&#8226; Status</text>
+  <text class="t" x="55" y="284">&#8226; Data de início</text>
+
+  <!-- Arrow 1 -->
+  <line class="ln" x1="312" y1="185" x2="418" y2="185" marker-end="url(#arr)"/>
+  <text class="lbl" x="322" y="170">1 modelo</text>
+  <text class="lbl" x="322" y="212">&#8594; vários itens</text>
+
+  <!-- Items -->
+  <rect class="box" x="425" y="40" width="270" height="80" rx="10"/>
+  <text class="t" x="445" y="72" font-weight="600">Item 1</text>
+  <text class="s" x="445" y="98">Pedagogia &#183; ativa</text>
+  <rect class="box" x="425" y="145" width="270" height="80" rx="10"/>
+  <text class="t" x="445" y="177" font-weight="600">Item 2</text>
+  <text class="s" x="445" y="203">Letras &#183; concluída</text>
+  <rect class="box" x="425" y="250" width="270" height="80" rx="10"/>
+  <text class="t" x="445" y="282" font-weight="600">Item 3</text>
+  <text class="s" x="445" y="308">Pedagogia &#183; trancada</text>
+  <text class="s" x="425" y="360">Itens = registros com valores</text>
+
+  <!-- Contacts -->
+  <rect class="box" x="840" y="60" width="230" height="80" rx="10"/>
+  <text class="t" x="860" y="95" font-weight="600">Contato: Ana</text>
+  <text class="s" x="860" y="120">ana@exemplo.com</text>
+  <rect class="box" x="840" y="230" width="230" height="80" rx="10"/>
+  <text class="t" x="860" y="265" font-weight="600">Contato: Bruno</text>
+  <text class="s" x="860" y="290">bruno@exemplo.com</text>
+
+  <!-- Links -->
+  <line class="ln" x1="697" y1="80" x2="836" y2="95" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <line class="ln" x1="697" y1="185" x2="836" y2="110" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <line class="ln" x1="697" y1="290" x2="836" y2="270" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <line class="ln" x1="697" y1="300" x2="836" y2="125" stroke-dasharray="7 6" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text class="lbl" x="712" y="372">ligação: muitos &#8596; muitos</text>
+</svg>
+<div class="caption">
+  Um contato pode ter vários itens. Um item também pode ser ligado a mais de um contato (linha tracejada).
+  Cada par item + contato é ligado uma única vez.
+</div>
+</div>

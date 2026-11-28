@@ -1,0 +1,5 @@
+titulo: Custom Objects: visão geral e referência da API
+marca: Custom Objects
+submarca: Plugin do Mautic · pt-BR
+subtitulo: Plugin Custom Objects do Mautic · 26/11/2026
+rodape: Fonte: plugin mc-cs-plugin-custom-objects-5 (Config/config.php rotas "api", Controller/Api/*, Helper/CustomObjectDefinitionExporter.php, EventListener/ApiSubscriber.php e SerializerSubscriber.php, README e wiki/). Os exemplos de "Matrícula" e todos os ids, nomes e credenciais são fictícios.
