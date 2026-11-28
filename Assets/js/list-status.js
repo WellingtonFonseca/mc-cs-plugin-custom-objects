@@ -7,7 +7,7 @@
     'use strict';
 
     var ROWS = '#custom-objects-table tbody tr';
-    var BADGE = '.customobjects-status';
+    var BADGE = '.co-status';
     var ITEM = 'a[data-co-status-action]';
 
     function iconOf(row) { return row.querySelector('i[class*="-publish-icon"]'); }
@@ -25,9 +25,9 @@
      */
     function paintBadge(badge, state) {
         if (badge.getAttribute('data-state') === state) { return; }
-        var modifier = state === 'busy' ? 'pending' : (state === 'unpublished' ? 'failed' : 'production');
+        var color = root.mpBadgeClass(state === 'busy' ? 'pending' : (state === 'unpublished' ? 'failed' : 'production'));
         var doc = badge.ownerDocument, icon = doc.createElement('i');
-        badge.className = 'customobjects-badge customobjects-status customobjects-badge--' + modifier;
+        badge.className = 'mp-badge badge-icon badge-sm co-status ' + color;
         badge.textContent = '';
         icon.setAttribute('aria-hidden', 'true');
         if (state === 'busy') {
@@ -36,7 +36,7 @@
         } else {
             var text = badge.getAttribute('data-text-' + state), word = doc.createElement('span');
             icon.className = state === 'unpublished' ? 'ri-stop-fill' : 'ri-play-fill';
-            word.className = 'customobjects-status__text';
+            word.className = 'badge-text';
             word.textContent = text;
             badge.appendChild(icon);
             badge.appendChild(word);
