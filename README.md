@@ -1,6 +1,6 @@
 <p align="center"><img src="Assets/img/customobjects.png" alt="Custom Objects" height="160"></p>
 
-<h3 align="center">Custom Objects • 0.5.0</h3>
+<h3 align="center">Custom Objects • 0.6.0</h3>
 
 Custom Objects plugin for Mautic.
 
