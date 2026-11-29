@@ -1,6 +1,6 @@
 ---
 id: visao-geral
-titulo: Custom Objects: visão geral
+titulo: Custom Objects
 grupo: Visão geral
 ---
 
