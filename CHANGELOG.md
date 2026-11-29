@@ -15,6 +15,7 @@ Só as mudanças feitas neste fork, a partir de 2026-08-24 (o que veio do plugin
 <!-- v0.6.0 -->
 <!-- v0.6.1 -->
 <!-- v0.6.2 -->
+<!-- v0.6.3 -->
 - Site de documentação da API: agora lista as 15 rotas reais (editar objeto e campo, histórico, ligar e desligar item de contato, listas de contatos de um item e de itens de um contato, paginação em listar itens) e não diz mais que falta rota para desligar item de contato
 - Página de documentação: o ícone do plugin aparece à esquerda do título e a versão do plugin aparece acima do subtítulo
 - Selos do plugin (Status da lista de Custom Objects e versão do Histórico) agora usam o mesmo sistema de selos dos outros plugins: mesmo formato e cores por nome. As cores de hoje não mudam
