@@ -26,7 +26,7 @@ PUT na mesma URL faz o mesmo, mas exige os campos obrigatórios do contato no co
 | customObjects.data[].data[].attributes | object | não | Campos que mudam. |
 
 :::aviso
-Não existe rota de API para **desligar**. Uma ligação errada só se desfaz na tela, pela ação de campanha, ou apagando o item (o que desliga de todos os contatos).
+Para **desligar** um item de um contato (sem apagar o item), use [[DELETE]] `/api/customobjects/items/{itemId}/links/contact/{contactId}`. Responde 404 se não estavam ligados.
 :::
 
 :::codigo Pedido | curl

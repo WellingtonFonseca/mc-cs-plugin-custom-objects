@@ -7,13 +7,13 @@ grupo: Itens
 menu: Listar / buscar itens
 ---
 
-Lista os itens de um objeto, sem precisar de contato. Sem filtros, devolve **todos** os itens (não há paginação). Cada parâmetro da URL é `apelidoDoCampo=valor`; vários parâmetros = todos precisam bater (E).
+Lista os itens de um objeto, sem precisar de contato. Sem filtros, devolve os itens em ordem de id, em páginas (`limit` e `offset`). Cada parâmetro da URL é `apelidoDoCampo=valor`; vários parâmetros = todos precisam bater (E).
 
 - Texto, e-mail, telefone, URL, lista: valor **exato**.
 - Número, decimal, data: exato ou com `>`, `>=`, `<`, `<=` no começo (codificados na URL).
 - Data: pega o dia inteiro; aceita `dd/mm/aaaa` ou `aaaa-mm-dd`.
 - Lista múltipla: bate se o item tem aquela opção.
-- Não dá para filtrar por `name`, `limit` ou `page`: respondem 404.
+- Não dá para filtrar por `name`: responde 404 (só campos do objeto). `limit` e `offset` não são filtros, são a paginação.
 
 :::meta
 **Login:** Basic ou OAuth2
@@ -24,6 +24,8 @@ Lista os itens de um objeto, sem precisar de contato. Sem filtros, devolve **tod
 | Nome | Onde | Obrig. | Descrição |
 |---|---|---|---|
 | objectAlias | caminho | sim | Apelido do objeto. |
+| limit | query | não | Itens por resposta. Padrão 25, máximo 100. |
+| offset | query | não | A partir de qual item. Padrão 0. |
 | {fieldAlias} | query | não | Filtro por campo. Ex.: `?status=ativa&curso=pedagogia`. |
 
 :::meta
@@ -39,6 +41,8 @@ curl -u "USUARIO_API:SENHA_API" \
 :::codigo Resposta | 200 OK
 {
   "total": 2,
+  "limit": 25,
+  "offset": 0,
   "items": [
     {
       "id": 101,
