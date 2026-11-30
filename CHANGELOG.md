@@ -6,6 +6,7 @@ Só as mudanças feitas neste fork, a partir de 2026-08-24 (o que veio do plugin
 <!-- v0.7.0 -->
 <!-- v0.7.1 -->
 <!-- v0.7.2 -->
+<!-- v0.8.0 -->
 - O site do plugin (GitHub Pages) agora mostra o Changelog no fim da página, com o mesmo conteúdo da aba Changelog do plugin; a aba também passou a aceitar títulos de dia com sufixo, como "## 2026-11-28 · v0.0.33"
 - Nova rota da API REST PUT /api/customobjects/{alias}/definition, igual à ferramenta MCP custom_objects_apply_definition: recebe o JSON da definição e acrescenta ao objeto os campos que faltam (se o alias é novo, cria o objeto). Por padrão é só um ensaio (dryRun=true) e nada é salvo; envie dryRun=false para gravar. Responde 400 se o corpo ou o dryRun são inválidos ou o alias do corpo difere do da URL, 403 sem permissão e 409 se a definição conflita com um objeto existente
 
