@@ -86,8 +86,8 @@ class CustomObjectApiController extends AbstractController
             return $this->errorResponse(sprintf('The alias in the body ("%s") differs from the one in the URL ("%s").', is_scalar($definition['alias']) ? $definition['alias'] : '?', $objectAlias), Response::HTTP_BAD_REQUEST);
         }
 
-        $dryRun = $request->query->get('dryRun', true);
-        $dryRun = filter_var($dryRun, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        $dryRun = $request->query->get('dryRun');
+        $dryRun = (null === $dryRun || '' === $dryRun) ? true : filter_var($dryRun, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
         if (null === $dryRun) {
             return $this->errorResponse('"dryRun" must be a boolean.', Response::HTTP_BAD_REQUEST);
         }
@@ -104,6 +104,8 @@ class CustomObjectApiController extends AbstractController
             $result = $this->importer->import((string) json_encode($definition), !$dryRun, false);
         } catch (ForbiddenException $e) {
             return $this->errorResponse($e->getMessage(), Response::HTTP_FORBIDDEN);
+        } catch (DefinitionAlreadyExistsException $e) {
+            return $this->errorResponse($e->getMessage(), Response::HTTP_CONFLICT);
         } catch (DefinitionImportException $e) {
             return new JsonResponse(
                 ['errors' => array_map(static fn (string $message): array => ['message' => $message], $e->getErrors())],
