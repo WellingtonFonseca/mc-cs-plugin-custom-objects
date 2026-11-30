@@ -117,3 +117,23 @@ class BuildDialectTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ChangelogSectionTest(RealDocsBuildTest):
+    """docs-build · changelog no fim do site: mesmas regras da aba Changelog do plugin."""
+
+    def test_changelog_is_last_section_with_menu_link(self):
+        self.assertIn('<section class="changelog" id="changelog">', self.page)
+        self.assertIn('href="#changelog"', self.page)
+        self.assertGreater(self.page.index('id="changelog"'), self.page.rindex('<section class="endpoint'))
+
+    def test_one_block_per_dated_day_in_file_order_and_items_escaped(self):
+        text = (REPO / 'CHANGELOG.md').read_text(encoding='utf8')
+        dates = re.findall(r'^##\s+(\d{4}-\d{2}-\d{2})\b', text, re.M)
+        shown = re.findall(r'<div class="changelog__day"><strong>([^<]+)</strong>', self.page)
+        self.assertEqual(shown, dates)
+        self.assertNotIn('<!--', self.page[self.page.index('id="changelog"'):])
+
+    def test_day_heading_with_version_suffix_is_listed(self):
+        self.assertRegex((REPO / 'CHANGELOG.md').read_text(encoding='utf8'), r'(?m)^## \d{4}-\d{2}-\d{2} · v')
+        self.assertIn('<strong>2026-11-28</strong>', self.page)

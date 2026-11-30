@@ -39,6 +39,13 @@ class ChangelogTest extends TestCase
         ], $days);
     }
 
+    public function testADateHeadingWithAVersionSuffixStillOpensTheDay(): void
+    {
+        $days = Changelog::parse("## 2026-11-28 · v0.0.33\n<!-- v0.1.0 -->\n- shipped\n## 2026-11-2x\n- not a day\n");
+
+        $this->assertSame([['date' => '2026-11-28', 'items' => ['shipped']]], $days);
+    }
+
     public function testWindowsLineEndingsWork(): void
     {
         $this->assertSame([['date' => '2026-10-02', 'items' => ['a', 'b']]], Changelog::parse("## 2026-10-02\r\n- a\r\n- b\r\n"));
