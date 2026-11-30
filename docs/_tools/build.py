@@ -164,7 +164,7 @@ def changelog(path):
     """CHANGELOG.md como na aba Changelog do plugin (Helper/Changelog.php): um bloco por dia, só `## AAAA-MM-DD` e itens `- `."""
     days, is_open = [], False
     for line in path.read_text(encoding='utf8').splitlines():
-        m = re.match(r'##\s+(\d{4}-\d{2}-\d{2})\s*$', line)
+        m = re.match(r'##\s+(\d{4}-\d{2}-\d{2})\b', line)
         if m:
             days.append((m.group(1), []))
             is_open = True

@@ -32,7 +32,7 @@ class Changelog
         $isOpen = false;
 
         foreach (preg_split('/\R/', $markdown) ?: [] as $line) {
-            if (1 === preg_match('/^##\s+(\d{4}-\d{2}-\d{2})\s*$/', $line, $match)) {
+            if (1 === preg_match('/^##\s+(\d{4}-\d{2}-\d{2})\b/', $line, $match)) {
                 $days[] = ['date' => $match[1], 'items' => []];
                 $isOpen = true;
 
