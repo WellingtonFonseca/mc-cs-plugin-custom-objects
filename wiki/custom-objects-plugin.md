@@ -39,3 +39,5 @@ Read only the file of the area you touch:
 - [wiki/custom-objects-seed.md](custom-objects-seed.md) — The seed objects of the local database and the gotchas of the seed scripts.
 - [wiki/custom-objects-merged-segment-filters.md](custom-objects-merged-segment-filters.md) — Segment criteria on Custom Object fields matched on the SAME item (merge filter): settings, how the merged query is built, n8n variables.
 - [wiki/custom-objects-merged-segment-testing.md](custom-objects-merged-segment-testing.md) — The operators of the segment screen, the `disciplina` test data, the tests and the deploy checklist of the merge filter.
+
+**Changelog parsers**: `Helper/Changelog.php` (plugin modal tab) and `changelog()` in `docs/_tools/build.py` (end of the Pages site) read CHANGELOG.md with the same rule: a day heading is `## AAAA-MM-DD` plus anything after (e.g. ` · v0.0.33`), items are `- ` lines. Change one, change the other (tests: `Tests/Unit/Helper/ChangelogTest.php`, `Tests/Docs/test_docs_build.py`). The Pages workflow also runs when CHANGELOG.md changes.
