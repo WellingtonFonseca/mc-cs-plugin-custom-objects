@@ -408,4 +408,107 @@ final class CustomObjectApiControllerTest extends TestCase
 
         $this->assertTrue($this->body($response)['deleted']);
     }
+
+    private function putRequest(string $content, array $query = []): Request
+    {
+        return Request::create('/api/customobjects/prova/definition' . ($query ? '?' . http_build_query($query) : ''), 'PUT', [], [], [], [], $content);
+    }
+
+    public function testApplyDefinitionDefaultsToDryRunAndAnswersTheAddedFields(): void
+    {
+        $this->model->method('fetchEntityByAlias')->willReturn($this->customObject());
+        $this->importer->expects($this->once())->method('import')
+            ->with($this->callback(static fn (string $json): bool => 'prova' === json_decode($json, true)['alias']), false, false)
+            ->willReturn(new CustomObjectDefinitionImportResult($this->customObject(), false, ['novo'], ['x: text vs number'], ['obrig']));
+
+        $response = $this->controller->applyDefinitionAction($this->putRequest('{"customFields":[]}'), 'prova');
+
+        $this->assertSame(Response::HTTP_OK, $response->getStatusCode());
+        $body = $this->body($response);
+        $this->assertTrue($body['dryRun']);
+        $this->assertFalse($body['created']);
+        $this->assertSame(['novo'], $body['addedFields']);
+        $this->assertSame(['x: text vs number'], $body['typeMismatches']);
+        $this->assertSame(['obrig'], $body['requiredWithItems']);
+    }
+
+    public function testApplyDefinitionWithDryRunFalseSaves(): void
+    {
+        $this->model->method('fetchEntityByAlias')->willReturn($this->customObject());
+        $this->importer->expects($this->once())->method('import')->with($this->anything(), true, false)
+            ->willReturn(new CustomObjectDefinitionImportResult($this->customObject(), false, ['novo']));
+
+        $response = $this->controller->applyDefinitionAction($this->putRequest('{}', ['dryRun' => 'false']), 'prova');
+
+        $this->assertFalse($this->body($response)['dryRun']);
+    }
+
+    public function testApplyDefinitionWithAnInvalidDryRunIs400AndImportsNothing(): void
+    {
+        $this->importer->expects($this->never())->method('import');
+
+        $response = $this->controller->applyDefinitionAction($this->putRequest('{}', ['dryRun' => 'maybe']), 'prova');
+
+        $this->assertSame(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
+    }
+
+    public function testApplyDefinitionWithABodyThatIsNotAJsonObjectIs400(): void
+    {
+        $this->importer->expects($this->never())->method('import');
+
+        $response = $this->controller->applyDefinitionAction($this->putRequest('not json'), 'prova');
+
+        $this->assertSame(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
+    }
+
+    public function testApplyDefinitionWithAnAliasDifferentFromTheUrlIs400(): void
+    {
+        $this->importer->expects($this->never())->method('import');
+
+        $response = $this->controller->applyDefinitionAction($this->putRequest('{"alias":"outro"}'), 'prova');
+
+        $this->assertSame(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
+    }
+
+    public function testApplyDefinitionOfANewAliasNeedsTheCreatePermission(): void
+    {
+        $this->model->method('fetchEntityByAlias')->willThrowException(new NotFoundException('none'));
+        $this->permissionProvider->expects($this->once())->method('canCreate')->willThrowException(new ForbiddenException('create'));
+        $this->importer->expects($this->never())->method('import');
+
+        $response = $this->controller->applyDefinitionAction($this->putRequest('{}'), 'prova');
+
+        $this->assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
+    }
+
+    public function testApplyDefinitionWithoutViewPermissionIs403AndImportsNothing(): void
+    {
+        $this->permissionProvider->method('canViewAtAll')->willThrowException(new ForbiddenException('view'));
+        $this->importer->expects($this->never())->method('import');
+
+        $response = $this->controller->applyDefinitionAction($this->putRequest('{}'), 'prova');
+
+        $this->assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
+    }
+
+    public function testApplyDefinitionAnswers400WithEveryErrorOfTheDefinition(): void
+    {
+        $this->model->method('fetchEntityByAlias')->willReturn($this->customObject());
+        $this->importer->method('import')->willThrowException(new DefinitionImportException(['first', 'second']));
+
+        $response = $this->controller->applyDefinitionAction($this->putRequest('{}'), 'prova');
+
+        $this->assertSame(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
+        $this->assertSame([['message' => 'first'], ['message' => 'second']], $this->body($response)['errors']);
+    }
+
+    public function testApplyDefinitionAnswers403WhenTheImporterDeniesEdit(): void
+    {
+        $this->model->method('fetchEntityByAlias')->willReturn($this->customObject());
+        $this->importer->method('import')->willThrowException(new ForbiddenException('edit'));
+
+        $response = $this->controller->applyDefinitionAction($this->putRequest('{}'), 'prova');
+
+        $this->assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
+    }
 }
