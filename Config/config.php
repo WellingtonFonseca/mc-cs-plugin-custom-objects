@@ -227,6 +227,11 @@ $coParams = [
                 'controller' => 'MauticPlugin\CustomObjectsBundle\Controller\Api\CustomObjectApiController::viewAction',
                 'method'     => 'GET',
             ],
+            'mautic_api_customobjectapplydefinition' => [
+                'path'       => '/customobjects/{objectAlias}/definition',
+                'controller' => 'MauticPlugin\CustomObjectsBundle\Controller\Api\CustomObjectApiController::applyDefinitionAction',
+                'method'     => 'PUT',
+            ],
             'mautic_api_customobjecthistory' => [
                 'path'       => '/customobjects/{objectAlias}/history',
                 'controller' => 'MauticPlugin\CustomObjectsBundle\Controller\Api\CustomObjectApiController::historyAction',

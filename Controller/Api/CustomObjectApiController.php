@@ -71,6 +71,57 @@ class CustomObjectApiController extends AbstractController
         ], Response::HTTP_CREATED);
     }
 
+    /**
+     * Same as the MCP custom_objects_apply_definition: adds the missing fields to an existing object (creates it when the alias is new).
+     * dryRun defaults to true and saves nothing.
+     */
+    public function applyDefinitionAction(Request $request, string $objectAlias): JsonResponse
+    {
+        $definition = json_decode((string) $request->getContent(), true);
+        if (!is_array($definition)) {
+            return $this->errorResponse('The body must be the definition JSON object.', Response::HTTP_BAD_REQUEST);
+        }
+        $definition['alias'] ??= $objectAlias;
+        if ($definition['alias'] !== $objectAlias) {
+            return $this->errorResponse(sprintf('The alias in the body ("%s") differs from the one in the URL ("%s").', is_scalar($definition['alias']) ? $definition['alias'] : '?', $objectAlias), Response::HTTP_BAD_REQUEST);
+        }
+
+        $dryRun = $request->query->get('dryRun', true);
+        $dryRun = filter_var($dryRun, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        if (null === $dryRun) {
+            return $this->errorResponse('"dryRun" must be a boolean.', Response::HTTP_BAD_REQUEST);
+        }
+
+        try {
+            $this->permissionProvider->canViewAtAll();
+            try {
+                $this->customObjectModel->fetchEntityByAlias($objectAlias);
+            } catch (NotFoundException) {
+                // a new alias creates the object; an existing one is checked for edit by the importer
+                $this->permissionProvider->canCreate();
+            }
+
+            $result = $this->importer->import((string) json_encode($definition), !$dryRun, false);
+        } catch (ForbiddenException $e) {
+            return $this->errorResponse($e->getMessage(), Response::HTTP_FORBIDDEN);
+        } catch (DefinitionImportException $e) {
+            return new JsonResponse(
+                ['errors' => array_map(static fn (string $message): array => ['message' => $message], $e->getErrors())],
+                Response::HTTP_BAD_REQUEST
+            );
+        }
+
+        return new JsonResponse([
+            'dryRun'            => $dryRun,
+            'alias'             => (string) $result->getCustomObject()->getAlias(),
+            'created'           => $result->isCreated(),
+            'addedFields'       => array_values($result->getAddedAliases()),
+            'typeMismatches'    => $result->getTypeMismatches(),
+            'requiredWithItems' => $result->getRequiredWithItems(),
+            'createdCategory'   => $result->getCreatedCategory(),
+        ]);
+    }
+
     public function viewAction(string $objectAlias): JsonResponse
     {
         try {
