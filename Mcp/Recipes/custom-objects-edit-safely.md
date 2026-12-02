@@ -14,7 +14,7 @@ Change an EXISTING object (nameSingular, namePlural, description) or one of its 
    - Object: `changes` holds `nameSingular`, `namePlural`, `description`.
    - Field: `changes` holds `label`, `required`, `defaultValue`, `options` (the FULL new list of `{label, value, order}`; select, multiselect, radio_group, checkbox_group only) and `type` (only changes that lose no data).
 3. CHECK the answer: `changes` shows `{from, to}` per property: it must be exactly what you intended and nothing else. `affectedItems` is how many items would lose data: it must be 0, or the user must have agreed to it.
-4. APPLY: same call with `"dryRun": false`. Only if `affectedItems` > 0 and the user agreed, add `"confirmDataLoss": true`.
+4. APPLY with the confirmation key (recipe `confirm-simulation`): show the report and `confirmation.key`, wait for the user's "<key> sim", then `confirm_action` `{"key": "<key>", "decision": "sim"}`; never re-call the tool with `"dryRun": false`. If `affectedItems` > 0 and the user agreed to the data loss, repeat the DRY RUN with `"confirmDataLoss": true` and apply the key of that new report.
 
 ## Verify
 `custom_objects_get_definition` again: the changed properties show the new values. The apply answer has `changed: true`.
