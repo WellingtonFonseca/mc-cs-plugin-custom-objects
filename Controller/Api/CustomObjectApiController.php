@@ -18,6 +18,7 @@ use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectVersionManager;
 use MauticPlugin\CustomObjectsBundle\Model\CustomItemModel;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectPermissionProvider;
+use MauticPlugin\MauticMcpBundle\Service\Confirmation\ConfirmationService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -36,6 +37,7 @@ class CustomObjectApiController extends AbstractController
         private CustomItemModel $customItemModel,
         private CustomObjectPermissionProvider $permissionProvider,
         private CustomObjectVersionManager $versionManager,
+        private ?ConfirmationService $confirmations = null,
     ) {
     }
 
@@ -113,7 +115,7 @@ class CustomObjectApiController extends AbstractController
             );
         }
 
-        return new JsonResponse([
+        return new JsonResponse($this->withKey($request, [
             'dryRun'            => $dryRun,
             'alias'             => (string) $result->getCustomObject()->getAlias(),
             'created'           => $result->isCreated(),
@@ -121,7 +123,7 @@ class CustomObjectApiController extends AbstractController
             'typeMismatches'    => $result->getTypeMismatches(),
             'requiredWithItems' => $result->getRequiredWithItems(),
             'createdCategory'   => $result->getCreatedCategory(),
-        ]);
+        ], 'custom_objects_apply_definition', ['definition' => $definition], $dryRun));
     }
 
     public function viewAction(string $objectAlias): JsonResponse
@@ -197,13 +199,13 @@ class CustomObjectApiController extends AbstractController
 
         // explicit ?dryRun=1 only: every checks above ran, nothing is deleted
         if (filter_var($request->query->get('dryRun', false), FILTER_VALIDATE_BOOLEAN)) {
-            return new JsonResponse([
+            return new JsonResponse($this->withKey($request, [
                 'alias'       => $objectAlias,
                 'dryRun'      => true,
                 'deleted'     => false,
                 'itemCount'   => $this->customItemModel->getRepository()->getItemCount((int) $customObject->getId()),
                 'wouldDelete' => true,
-            ]);
+            ], 'custom_objects_delete_object', ['alias' => $objectAlias], true));
         }
 
         $this->customObjectModel->delete($customObject);
@@ -248,5 +250,23 @@ class CustomObjectApiController extends AbstractController
     private function errorResponse(string $message, int $status): JsonResponse
     {
         return new JsonResponse(['errors' => [['message' => $message]]], $status);
+    }
+
+    /**
+     * A dryRun report of a real REST request gets the "confirmation" block, when the MCP bundle is installed. A call from an MCP tool (no route on
+     * the request) gets its key from the MCP server instead.
+     *
+     * @param array<string, mixed> $report
+     * @param array<string, mixed> $args   the arguments of the equivalent MCP tool, without dryRun
+     *
+     * @return array<string, mixed>
+     */
+    private function withKey(Request $request, array $report, string $tool, array $args, bool $dryRun): array
+    {
+        if (!$dryRun || null === $this->confirmations || !$request->attributes->has('_route')) {
+            return $report;
+        }
+
+        return $this->confirmations->withKey($report, $tool, $args, true);
     }
 }

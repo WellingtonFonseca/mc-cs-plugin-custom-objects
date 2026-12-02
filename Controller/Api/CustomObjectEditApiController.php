@@ -12,6 +12,7 @@ use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
 use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectDefinitionEditor;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectPermissionProvider;
+use MauticPlugin\MauticMcpBundle\Service\Confirmation\ConfirmationService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -28,6 +29,7 @@ class CustomObjectEditApiController extends AbstractController
         private CustomObjectDefinitionEditor $editor,
         private CustomObjectModel $customObjectModel,
         private CustomObjectPermissionProvider $permissionProvider,
+        private ?ConfirmationService $confirmations = null,
     ) {
     }
 
@@ -87,13 +89,39 @@ class CustomObjectEditApiController extends AbstractController
         unset($body['dryRun'], $body['confirmDataLoss']);
 
         try {
-            return new JsonResponse($edit($customObject, $body, $dryRun, $field, $confirmDataLoss));
+            $report = $edit($customObject, $body, $dryRun, $field, $confirmDataLoss);
+            if ($dryRun && null !== $this->confirmations && $request->attributes->has('_route')) {
+                // the key stores the arguments of the equivalent MCP tool; a call from an MCP tool (no route) gets its key from the MCP server
+                $report = $this->confirmations->withKey($report, $hasBody ? 'custom_objects_edit_definition' : 'custom_objects_delete_field', $this->keyArgs($objectAlias, $fieldAlias, $body, $confirmDataLoss, $hasBody), true);
+            }
+
+            return new JsonResponse($report);
         } catch (DefinitionEditException $e) {
             return new JsonResponse(
                 ['errors' => array_map(static fn (string $message): array => ['message' => $message], $e->getErrors())],
                 $e->isConflict() ? Response::HTTP_CONFLICT : Response::HTTP_BAD_REQUEST
             );
         }
+    }
+
+    /**
+     * The arguments of the equivalent MCP tool (custom_objects_edit_definition / custom_objects_delete_field), without dryRun.
+     *
+     * @param mixed[] $body
+     *
+     * @return mixed[]
+     */
+    private function keyArgs(string $objectAlias, ?string $fieldAlias, array $body, bool $confirmDataLoss, bool $hasBody): array
+    {
+        $args = ['alias' => $objectAlias, 'confirmDataLoss' => $confirmDataLoss];
+        if (null !== $fieldAlias) {
+            $args['field'] = $fieldAlias;
+        }
+        if ($hasBody) {
+            $args['changes'] = $body;
+        }
+
+        return $args;
     }
 
     /**
