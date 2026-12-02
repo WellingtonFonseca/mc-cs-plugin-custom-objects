@@ -41,7 +41,7 @@ class DeleteCustomObjectTool extends AbstractCustomObjectsTool
             'type'       => 'object',
             'properties' => [
                 'alias'  => ['type' => 'string', 'description' => 'Alias of the Custom Object.'],
-                'dryRun' => ['type' => 'boolean', 'default' => true, 'description' => 'true (default): only report. false: delete.'],
+                'dryRun' => ['type' => 'boolean', 'default' => true, 'description' => 'Default true: only reports what would change, and the report carries a "confirmation" key (valid 7 days): confirm_action with that key and "sim" applies it. false saves directly, without a key.'],
             ],
             'required'             => ['alias'],
             'additionalProperties' => false,

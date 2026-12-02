@@ -42,7 +42,7 @@ class UnlinkCustomItemTool extends AbstractCustomObjectsTool
                 'itemId'     => ['type' => 'integer', 'minimum' => 1, 'description' => 'Id of the Custom Item.'],
                 'entityType' => ['type' => 'string', 'enum' => ['contact', 'customItem'], 'description' => 'What the item is linked to: a contact or another Custom Item (companies cannot be linked).'],
                 'entityId'   => ['type' => 'integer', 'minimum' => 1, 'description' => 'Id of the contact or of the other Custom Item.'],
-                'dryRun'     => ['type' => 'boolean', 'default' => true, 'description' => 'true (default): only check and report. false: unlink.'],
+                'dryRun'     => ['type' => 'boolean', 'default' => true, 'description' => 'Default true: only reports what would change, and the report carries a "confirmation" key (valid 7 days): confirm_action with that key and "sim" applies it. false saves directly, without a key.'],
             ],
             'required'             => ['itemId', 'entityType', 'entityId'],
             'additionalProperties' => false,

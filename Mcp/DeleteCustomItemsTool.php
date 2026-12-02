@@ -52,7 +52,7 @@ class DeleteCustomItemsTool extends AbstractCustomObjectsTool
             'properties' => [
                 'alias'  => ['type' => 'string', 'description' => 'Alias of the Custom Object.'],
                 'ids'    => ['type' => 'array', 'minItems' => 1, 'maxItems' => self::MAX_IDS, 'items' => ['type' => 'integer', 'minimum' => 1]],
-                'dryRun' => ['type' => 'boolean', 'default' => true, 'description' => 'true (default): only report. false: delete.'],
+                'dryRun' => ['type' => 'boolean', 'default' => true, 'description' => 'Default true: only reports what would change, and the report carries a "confirmation" key (valid 7 days): confirm_action with that key and "sim" applies it. false saves directly, without a key.'],
             ],
             'required'             => ['alias', 'ids'],
             'additionalProperties' => false,

@@ -44,7 +44,7 @@ class EditCustomObjectDefinitionTool extends AbstractCustomObjectsTool
                 'alias'           => ['type' => 'string', 'description' => 'Alias of the Custom Object.'],
                 'field'           => ['type' => 'string', 'description' => 'Alias of a field of that object. Omit to edit the object itself.'],
                 'changes'         => ['type' => 'object', 'description' => 'Object: nameSingular, namePlural, description. Field: label, required, defaultValue, options, type.'],
-                'dryRun'          => ['type' => 'boolean', 'default' => true, 'description' => 'true (default): only report the changes. false: save them.'],
+                'dryRun'          => ['type' => 'boolean', 'default' => true, 'description' => 'Default true: only reports what would change, and the report carries a "confirmation" key (valid 7 days): confirm_action with that key and "sim" applies it. false saves directly, without a key.'],
                 'confirmDataLoss' => ['type' => 'boolean', 'default' => false, 'description' => 'Field edits only: true allows an edit that clears values items already have (see affectedItems in the dry run).'],
             ],
             'required'             => ['alias', 'changes'],

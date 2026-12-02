@@ -47,7 +47,7 @@ class ApplyCustomObjectDefinitionTool extends AbstractCustomObjectsTool
             'type'       => 'object',
             'properties' => [
                 'definition' => ['type' => 'object', 'description' => 'The definition JSON (Clone tab format).'],
-                'dryRun'     => ['type' => 'boolean', 'default' => true, 'description' => 'true (default): only report. false: save.'],
+                'dryRun'     => ['type' => 'boolean', 'default' => true, 'description' => 'Default true: only reports what would change, and the report carries a "confirmation" key (valid 7 days): confirm_action with that key and "sim" applies it. false saves directly, without a key.'],
             ],
             'required'             => ['definition'],
             'additionalProperties' => false,

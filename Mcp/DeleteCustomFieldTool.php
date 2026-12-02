@@ -42,7 +42,7 @@ class DeleteCustomFieldTool extends AbstractCustomObjectsTool
             'properties' => [
                 'alias'           => ['type' => 'string', 'description' => 'Alias of the Custom Object.'],
                 'field'           => ['type' => 'string', 'description' => 'Alias of the field to remove.'],
-                'dryRun'          => ['type' => 'boolean', 'default' => true, 'description' => 'true (default): only report. false: delete.'],
+                'dryRun'          => ['type' => 'boolean', 'default' => true, 'description' => 'Default true: only reports what would change, and the report carries a "confirmation" key (valid 7 days): confirm_action with that key and "sim" applies it. false saves directly, without a key.'],
                 'confirmDataLoss' => ['type' => 'boolean', 'default' => false, 'description' => 'true allows deleting a field that items already have values in.'],
             ],
             'required'             => ['alias', 'field'],

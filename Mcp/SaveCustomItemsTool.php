@@ -69,7 +69,7 @@ class SaveCustomItemsTool extends AbstractCustomObjectsTool
                         'additionalProperties' => false,
                     ],
                 ],
-                'dryRun' => ['type' => 'boolean', 'default' => true, 'description' => 'true (default): only validate and report. false: save.'],
+                'dryRun' => ['type' => 'boolean', 'default' => true, 'description' => 'Default true: only reports what would change, and the report carries a "confirmation" key (valid 7 days): confirm_action with that key and "sim" applies it. false saves directly, without a key.'],
             ],
             'required'             => ['alias', 'mode', 'items'],
             'additionalProperties' => false,
