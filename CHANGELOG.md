@@ -4,6 +4,7 @@ Só as mudanças feitas neste fork, a partir de 2026-08-24 (o que veio do plugin
 
 ## 2026-12-02
 <!-- v0.9.0 -->
+<!-- v0.10.0 -->
 - Com o plugin MCP instalado, o ensaio (dryRun) das rotas da API REST de aplicar ou editar definição, apagar objeto e apagar campo agora devolve uma chave de confirmação (bloco "confirmation", válida por 7 dias): confirmar com essa chave aplica a ação. dryRun=false continua gravando direto, sem chave
 - A descrição do parâmetro dryRun das ferramentas MCP de Custom Objects que gravam agora explica a chave de confirmação
 
