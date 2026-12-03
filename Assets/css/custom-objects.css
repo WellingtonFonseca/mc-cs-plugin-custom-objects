@@ -97,3 +97,28 @@ a[data-co-status-action]:hover * {
     left: auto;
     right: 0;
 }
+
+/* the date value builder of the condition "<object> field value" (Assets/js/date-value-builder.js) */
+.co-date{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px}
+.co-date:empty{display:none}
+.co-date__pane{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px}
+.co-date__pane>.form-control{width:auto;flex:1 1 0;min-width:0}
+.co-date__pane>.co-date__num{flex:0 0 80px}
+.co-date__type{width:auto;flex:none}
+.co-date-on{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px}
+.co-date__typebox{display:inline-flex;flex:none;align-items:center;gap:8px}
+.co-date__pane>.co-date__dir{flex:1.5 1 0}
+.co-date-on>.properties-form{flex:1 1 0;min-width:0}
+.co-date-core-off{display:none!important}
+.co-date .is-invalid{border-color:#da1e28;box-shadow:0 0 0 1px #da1e28}
+.co-criterion .co-date__pane{gap:1px}
+.co-criterion .co-date__pane>.form-control{border-radius:0!important}
+.co-criterion .co-date__pane>.form-control:first-child{border-radius:6px 0 0 6px!important}
+.co-criterion .co-date__pane>.form-control:last-child{border-radius:0 6px 6px 0!important}
+.co-criterion .co-date__pane>.form-control:only-child{border-radius:6px!important}
+.co-criterion .co-date__pane>.co-date__unit-text{flex:0 0 80px;pointer-events:none;user-select:none}
+.co-criterion .co-date__typebox>.co-date__type{border-radius:6px!important}
+.co-criterion .co-date-on>.co-criterion-value{border-radius:6px!important}
+.co-criterion .input-group .co-date-on>.co-criterion-value{border-radius:6px 0 0 6px!important}
+.co-criterion .input-group .co-date__pane>.form-control:last-child{border-radius:0!important}
+.co-criterion .input-group .co-date__pane>.form-control:only-child{border-radius:6px 0 0 6px!important}

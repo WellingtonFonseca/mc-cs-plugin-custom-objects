@@ -19,7 +19,7 @@
 
 {% block _campaignevent_properties_row %}
     {% import _self as co %}
-    <div id="co-criteria" data-index="{{ form.additionalCriteria|length }}" data-prototype="{{ co.criterion(form.additionalCriteria.vars.prototype)|e('html_attr') }}">
+    <div id="co-criteria" data-relative-dates="{{ form.vars.relative_dates|e('html_attr') }}" data-index="{{ form.additionalCriteria|length }}" data-prototype="{{ co.criterion(form.additionalCriteria.vars.prototype)|e('html_attr') }}">
         <div class="row co-criterion" style="margin-bottom: 5px;">
             <div class="col-xs-4">{{ form_label(form.field) }}{{ form_widget(form.field) }}</div>
             <div class="col-xs-3">{{ form_label(form.operator) }}{{ form_widget(form.operator) }}</div>

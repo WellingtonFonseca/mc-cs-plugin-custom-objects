@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Form\Type;
 
+use MauticPlugin\CustomObjectsBundle\Helper\RelativeDateKeywords;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The campaign condition "<object> field value": one criterion in its own field / operator / value (what existing
@@ -20,7 +24,8 @@ class CampaignConditionFieldValueType extends AbstractType
 {
     public function __construct(
         private CustomObjectModel $customObjectModel,
-        private CampaignConditionCriterionType $criterionType
+        private CampaignConditionCriterionType $criterionType,
+        private TranslatorInterface $translator
     ) {
     }
 
@@ -51,6 +56,15 @@ class CampaignConditionFieldValueType extends AbstractType
         ]);
 
         $builder->add('customObjectId', HiddenType::class, ['data' => $options['customObjectId']]);
+    }
+
+    /**
+     * @param mixed[] $options
+     */
+    public function buildView(FormView $view, FormInterface $form, array $options): void
+    {
+        // core's relative keywords in the user's language, for the date value builder of the date rows
+        $view->vars['relative_dates'] = RelativeDateKeywords::json($this->translator);
     }
 
     /**

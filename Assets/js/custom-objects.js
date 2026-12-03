@@ -21,6 +21,9 @@ CustomObjects = {
      * its own field: the operators and the value control change with it.
      */
     initCustomFieldConditions() {
+        if (window.CustomObjectsDateValue) {
+            CustomObjectsDateValue.setRelative(mQuery('#co-criteria').data('relative-dates') || {});
+        }
         mQuery('form[name=campaignevent] #co-criteria .co-criterion').each(function() {
             CustomObjects.initCriterionRow(mQuery(this));
         });
@@ -66,14 +69,25 @@ CustomObjects = {
         let options = JSON.parse(selectedField.attr('data-options'));
         let selectedOperator = operatorSelect.find(':selected').attr('value');
         let isEmptyOperator = selectedOperator === 'empty' || selectedOperator === '!empty';
+        const fieldType = selectedField.attr('data-field-type');
+        const isDateField = fieldType === 'date' || fieldType === 'datetime';
+        // a date row in a builder mode holds a stale keyword: never carry it into another control
+        const wasBuilder = valueField.hasClass('co-date-core-off');
+        let previousValue = valueField.val();
+        if (wasBuilder && (!isDateField || isEmptyOperator)) {
+            previousValue = '';
+        }
+        valueField.closest('.co-date-on').each(function() {
+            mQuery(this).children('.co-criterion-value').insertBefore(this);
+            mQuery(this).remove();
+        });
         let valueFieldAttrs = {
-            'class': valueField.attr('class'),
+            'class': (valueField.attr('class') || '').replace(/\s*\bco-date-core-off\b/g, ''),
             'id': valueField.attr('id'),
             'name': valueField.attr('name'),
             'autocomplete': valueField.attr('autocomplete'),
-            'value': valueField.val()
+            'value': previousValue
         };
-        const fieldType = selectedField.attr('data-field-type');
 
         operatorSelect.empty();
 
@@ -128,7 +142,7 @@ CustomObjects = {
             newValueField.attr('value', '');
             newValueField.attr('disabled', 'disabled');
         } else {
-            newValueField.val(valueField.val());
+            newValueField.val(previousValue);
         }
 
         newValueField.attr(valueFieldAttrs);
@@ -140,8 +154,63 @@ CustomObjects = {
         }
         operatorSelect.trigger("chosen:updated");
 
+        if (isDateField && !isEmptyOperator && window.CustomObjectsDateValue) {
+            CustomObjects.dateBuilder(newValueField);
+        }
+
         // The value input was replaced: whoever decorates it (the chips of "including" / "excluding") asks for another pass.
         mQuery(document).trigger('co:criterion-updated');
+    },
+
+    /**
+     * The date value builder (Data fixa / Relativo / Período / Aniversário) over the value input of a date / datetime row:
+     * the input stays the only posted value, the builder writes into it.
+     */
+    dateBuilder($input) {
+        const DV = window.CustomObjectsDateValue;
+        let parsed = DV.parseDate($input.val());
+        if (!parsed) {
+            return;
+        }
+        let st = {mode: parsed.mode, $wrap: DV.wrap(mQuery, parsed)};
+        let $type = DV.typeBox(mQuery, st.mode);
+
+        function show() {
+            st.$wrap.children('.co-date__pane').each(function() {
+                mQuery(this).toggle(mQuery(this).attr('data-mode') === st.mode);
+            });
+            st.$wrap.toggle(st.mode !== 'fixed');
+            $input.toggleClass('co-date-core-off', st.mode !== 'fixed');
+        }
+
+        function apply() {
+            let built = DV.build(mQuery, st);
+            // an invalid number keeps the last valid value in the input
+            if (st.mode !== 'fixed' && built.value && $input.val() !== built.value) {
+                $input.val(built.value).trigger('input').trigger('change');
+            }
+            st.$wrap.find('.is-invalid').removeClass('is-invalid').removeAttr('title');
+            if (built.field) {
+                built.field.addClass('is-invalid').attr('title', built.error);
+            }
+        }
+
+        let $line = mQuery('<div class="co-date-on"></div>').insertBefore($input);
+        $line.append($type, st.$wrap, $input);
+        // "dias" of the birthday pane: an input that cannot be edited (rounded ends of the joined row)
+        st.$wrap.find('.co-date__unit-text').replaceWith(
+            mQuery('<input type="text" tabindex="-1" class="form-control co-date__unit-text" value="dias">').on('keydown paste drop', function(e) { e.preventDefault(); })
+        );
+        $type.on('change', 'select', function() {
+            st.mode = mQuery(this).val();
+            if (st.mode === 'fixed' && !/^\d{4}-\d{2}-\d{2}/.test($input.val())) {
+                $input.val('').trigger('change');
+            }
+            show();
+            apply();
+        });
+        st.$wrap.on('input change', 'input, select', apply);
+        show();
     },
 
     initCustomItemTypeaheadsOnCampaignEventForm() {
