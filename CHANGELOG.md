@@ -3,6 +3,7 @@
 Só as mudanças feitas neste fork, a partir de 2026-08-24 (o que veio do plugin original não está aqui). Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
 ## 2026-12-03
+<!-- v0.11.0 -->
 - Na condição de campanha "valor do campo" de Custom Objects, campos de data agora aceitam datas relativas (hoje, semana, mês...), como no segmento e nos Campos do contato
 
 ## 2026-12-02
