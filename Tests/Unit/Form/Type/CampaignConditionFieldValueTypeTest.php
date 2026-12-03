@@ -58,7 +58,7 @@ final class CampaignConditionFieldValueTypeTest extends TestCase
         $typeProvider->method('getType')->with('text')->willReturn(new CustomTextType($translator, $operatorProvider));
 
         $criterion = new CampaignConditionCriterionType($fieldModel, $objectModel, $typeProvider, $translator);
-        $condition = new CampaignConditionFieldValueType($objectModel, $criterion);
+        $condition = new CampaignConditionFieldValueType($objectModel, $criterion, $translator);
 
         $this->formFactory = Forms::createFormFactoryBuilder()
             ->addExtension(new PreloadedExtension([CampaignConditionCriterionType::class => $criterion, CampaignConditionFieldValueType::class => $condition], []))
@@ -75,6 +75,15 @@ final class CampaignConditionFieldValueTypeTest extends TestCase
         $this->assertSame(CollectionType::class, $form->get('additionalCriteria')->getConfig()->getType()->getInnerType()::class);
         $this->assertTrue($form->get('additionalCriteria')->getConfig()->getOption('allow_add'));
         $this->assertTrue($form->get('additionalCriteria')->getConfig()->getOption('allow_delete'));
+    }
+
+    public function testTheViewCarriesTheRelativeDateKeywordsForTheDateBuilder(): void
+    {
+        $view = $this->formFactory->create(CampaignConditionFieldValueType::class, null, ['customObjectId' => 42])->createView();
+
+        $keywords = json_decode($view->vars['relative_dates'], true);
+        $this->assertSame(\MauticPlugin\CustomObjectsBundle\Helper\RelativeDateKeywords::KEYS, array_keys($keywords));
+        $this->assertSame('mautic.lead.list.month_last', $keywords['month_last']);
     }
 
     public function testTheItemNameIsOfferedFirstAsAFieldWithTextOperators(): void
