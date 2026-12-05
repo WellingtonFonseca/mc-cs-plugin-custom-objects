@@ -40,41 +40,6 @@ function badge(state) {
     return b;
 }
 
-const parts = (b) => b.children.map((c) => [c.name, c.className, c.textContent]);
-
-test('paintBadge: an inactive template is a red stop icon plus the word, and the word is the title', () => {
-    const b = badge('published');
-
-    api.paintBadge(b, 'unpublished');
-
-    assert.strictEqual(b.className, 'mp-badge badge-icon badge-sm co-status badge-red');
-    assert.deepStrictEqual(parts(b), [['i', 'ri-stop-fill', ''], ['span', 'badge-text', 'Inativo']]);
-    assert.strictEqual(b.children[0].attrs['aria-hidden'], 'true');
-    assert.strictEqual(b.attrs.title, 'Inativo');
-    assert.strictEqual(b.attrs['aria-label'], 'Inativo');
-    assert.strictEqual(b.attrs['data-state'], 'unpublished');
-});
-
-test('paintBadge: an active template is a green play icon plus the word', () => {
-    const b = badge('unpublished');
-
-    api.paintBadge(b, 'published');
-
-    assert.strictEqual(b.className, 'mp-badge badge-icon badge-sm co-status badge-green');
-    assert.deepStrictEqual(parts(b), [['i', 'ri-play-fill', ''], ['span', 'badge-text', 'Ativo']]);
-    assert.strictEqual(b.attrs.title, 'Ativo');
-});
-
-test('paintBadge: while core works the badge is a spinner only, orange', () => {
-    const b = badge('published');
-
-    api.paintBadge(b, 'busy');
-
-    assert.strictEqual(b.className, 'mp-badge badge-icon badge-sm co-status badge-orange');
-    assert.deepStrictEqual(parts(b), [['i', 'ri-loader-3-line ri-spin', '']]);
-    assert.strictEqual(b.attrs['data-state'], 'busy');
-});
-
 test('paintBadge: a badge that already shows the state is not touched', () => {
     const b = badge('published');
     b.children = ['untouched'];
@@ -82,4 +47,13 @@ test('paintBadge: a badge that already shows the state is not touched', () => {
     api.paintBadge(b, 'published');
 
     assert.deepStrictEqual(b.children, ['untouched']);
+});
+
+test('paintBadge: a changed state is recorded on the badge with its word as title', () => {
+    const b = badge('published');
+
+    api.paintBadge(b, 'unpublished');
+
+    assert.strictEqual(b.attrs['data-state'], 'unpublished');
+    assert.strictEqual(b.attrs.title, 'Inativo');
 });

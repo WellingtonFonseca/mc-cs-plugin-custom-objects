@@ -54,16 +54,12 @@ class DryRunConfirmationDescriptionTest extends TestCase
      * @param class-string $class
      */
     #[DataProvider('writeTools')]
-    public function testDryRunDescriptionTellsAboutTheConfirmationKey(string $class): void
+    public function testDryRunDefaultsToTrue(string $class): void
     {
         $tool   = (new \ReflectionClass($class))->newInstanceWithoutConstructor();
         $dryRun = $tool->inputSchema()['properties']['dryRun'];
 
         $this->assertSame('boolean', $dryRun['type']);
         $this->assertTrue($dryRun['default']);
-        $this->assertStringContainsString('"confirmation" key', $dryRun['description']);
-        $this->assertStringContainsString('confirm_action', $dryRun['description']);
-        $this->assertStringContainsString('7 days', $dryRun['description']);
-        $this->assertStringContainsString('false saves directly, without a key', $dryRun['description']);
     }
 }

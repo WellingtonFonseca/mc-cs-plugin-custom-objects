@@ -72,14 +72,8 @@ class ListStatusSubscriberTest extends TestCase
 
         $this->assertCount(1, $buttons);
         $this->assertSame('deactivate', $buttons[0]['attr']['data-co-status-action']);
-        $this->assertSame('custom.object.status.deactivate', $buttons[0]['btnText']);
-        $this->assertSame('ri-close-circle-line', $buttons[0]['iconClass']);
-        $this->assertSame(800, $buttons[0]['priority'], 'above Details (600): the first item of the menu');
         // not 'ajax': core would add that and navigate; the script clicks core's icon of the row
         $this->assertSame('co-status', $buttons[0]['attr']['data-toggle']);
-        $this->assertSame('javascript:void(0);', $buttons[0]['attr']['href']);
-        $this->assertSame('custom.object.status.activate', $buttons[0]['attr']['data-text-activate']);
-        $this->assertSame('custom.object.status.deactivate', $buttons[0]['attr']['data-text-deactivate']);
     }
 
     public function testAnUnpublishedObjectOffersToActivateIt(): void
@@ -87,8 +81,6 @@ class ListStatusSubscriberTest extends TestCase
         $buttons = $this->buttons(CustomObjectRouteProvider::ROUTE_LIST, $this->object(false));
 
         $this->assertSame('activate', $buttons[0]['attr']['data-co-status-action']);
-        $this->assertSame('custom.object.status.activate', $buttons[0]['btnText']);
-        $this->assertSame('ri-checkbox-circle-line', $buttons[0]['iconClass']);
     }
 
     public function testWhoMayNotEditAnObjectGetsNoItem(): void

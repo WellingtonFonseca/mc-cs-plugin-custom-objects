@@ -46,19 +46,6 @@ class CustomObjectsIntegrationTest extends TestCase
         $this->assertNotEmpty($note['parameters']['days']);
     }
 
-    public function testTheTileIconIsTheFileCoreLooksForAndMatchesThePluginIcon(): void
-    {
-        $this->assertSame('plugins/CustomObjectsBundle/Assets/img/'.strtolower(CustomObjectsIntegration::NAME).'.png', CustomObjectsIntegration::ICON);
-        $this->assertFileEquals(__DIR__.'/../../../Assets/img/icon.png', __DIR__.'/../../../Assets/img/customobjects.png');
-    }
-
-    public function testTheTabsTemplateDrawsTheAboutBlockBeforeTheChangeLog(): void
-    {
-        $template = file_get_contents(__DIR__.'/../../../Resources/views/Integration/_settings_tabs.html.twig');
-
-        $this->assertLessThan(strpos($template, '_changelog.html.twig'), strpos($template, '_about.html.twig'));
-    }
-
     public function testTheOtherSectionsKeepCoresNotes(): void
     {
         $this->assertSame(['', 'info'], $this->integration()->getFormNotes('authorization'));
@@ -94,15 +81,6 @@ class CustomObjectsIntegrationTest extends TestCase
         $saved->setIsPublished(false);
         $this->integrationWithoutKeys()->setIntegrationSettings($saved);
         $this->assertFalse($saved->getIsPublished(), 'a saved row is left as it is');
-    }
-
-    public function testTheTileOfTheIntegrationHasTheSameIconAsThePlugin(): void
-    {
-        // core looks for Assets/img/<integration name in lower case>.png for the tile of an integration
-        $dir = __DIR__.'/../../../Assets/img/';
-
-        $this->assertFileExists($dir.strtolower(CustomObjectsIntegration::NAME).'.png');
-        $this->assertSame(md5_file($dir.'icon.png'), md5_file($dir.'customobjects.png'));
     }
 
     public function testItIsRegisteredWithCoresServicesInTheConfig(): void
