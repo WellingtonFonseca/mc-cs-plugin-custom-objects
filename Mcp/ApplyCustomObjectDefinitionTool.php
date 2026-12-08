@@ -41,7 +41,7 @@ class ApplyCustomObjectDefinitionTool extends AbstractCustomObjectsTool
 
     public function description(): string
     {
-        return 'Apply a Custom Object definition (the output of custom_objects_get_definition of another instance). Add-only: creates the object when the alias is new, or adds the fields it lacks; never changes or deletes anything. Each NEW field needs a non-empty "description" (what the field and its values mean, up to 1000 characters; saved with the field in the glossary): a new field without one is listed in missingDescription (dryRun) and a real apply is REFUSED AS A WHOLE (nothing is created or added) unless "descriptions" {fieldAlias: text} covers every one of them. On a field that already exists the only thing written is its description, copied from the definition ONLY when the target has none (descriptionCopied[]); a different existing description is never overwritten (descriptionKept[]). With "dryRun" true (default) nothing is saved and the report says what would happen; pass false to apply.';
+        return 'Apply a Custom Object definition (the output of custom_objects_get_definition of another instance). Add-only: creates the object when the alias is new, or adds the fields it lacks; never changes or deletes anything. Each NEW field needs a non-empty "description" (what the field and its values mean, at most 1000 characters, longer is refused; saved with the field in the glossary): a new field without one is listed in missingDescription (dryRun) and a real apply is REFUSED AS A WHOLE (nothing is created or added) unless "descriptions" {fieldAlias: text} covers every one of them. On a field that already exists the only thing written is its description, copied from the definition ONLY when the target has none (descriptionCopied[]); a different existing description is never overwritten (descriptionKept[]). With "dryRun" true (default) nothing is saved and the report says what would happen; pass false to apply.';
     }
 
     public function inputSchema(): array
@@ -70,6 +70,7 @@ class ApplyCustomObjectDefinitionTool extends AbstractCustomObjectsTool
                 'typeMismatches'    => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Fields that exist with another type; left unchanged.'],
                 'requiredWithItems' => ['type' => 'array', 'items' => ['type' => 'string']],
                 'createdCategory'   => ['type' => ['string', 'null']],
+                'blockedBy'         => ['type' => 'array', 'description' => 'dryRun only: [{code,message}] when new fields lack a description; the apply would be refused, so no confirmation is offered.'],
                 'missingDescription' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'New fields without a description (dryRun lists them; a real apply with any of them is refused).'],
                 'descriptionCopied' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Existing fields whose empty description is (dryRun: would be) filled from the definition.'],
                 'descriptionKept'   => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Existing fields that already have a different description: kept, never overwritten.'],
@@ -102,6 +103,7 @@ class ApplyCustomObjectDefinitionTool extends AbstractCustomObjectsTool
             return $this->error('"descriptions" must be an object {fieldAlias: text}.');
         }
 
+        $blockedBy = [];
         try {
             $this->permissionProvider->canViewAtAll();
             $existing = null;
@@ -116,6 +118,19 @@ class ApplyCustomObjectDefinitionTool extends AbstractCustomObjectsTool
             // the check always runs first: it says which fields are new, so the whole apply can be refused before anything is saved
             $result = $this->importer->import($json, false, false);
             $report = $this->describe($definition, $overrides, $existing, $result->getAddedAliases());
+            $tooLong = [];
+            foreach ($report['newTexts'] + $report['copyTexts'] as $alias => $text) {
+                if (mb_strlen($text) > 1000) {
+                    $tooLong[] = (string) $alias;
+                }
+            }
+            if ([] !== $tooLong) {
+                return $this->error('Nothing was applied: a field description is at most 1000 characters. Too long for: '.implode(', ', $tooLong).'.');
+            }
+            if ($dryRun && [] !== $report['missingDescription']) {
+                // no confirmation key is offered: a confirmed apply would be refused for the same fields
+                $blockedBy = [['code' => 'missing_description', 'message' => 'Every new field needs a description. Missing for: '.implode(', ', $report['missingDescription']).'.']];
+            }
             if (!$dryRun) {
                 if ([] !== $report['missingDescription']) {
                     return $this->error('Nothing was applied: every new field needs a description. Missing for: '.implode(', ', $report['missingDescription']).'. Pass "descriptions" {fieldAlias: text} for all of them.');
@@ -139,7 +154,7 @@ class ApplyCustomObjectDefinitionTool extends AbstractCustomObjectsTool
             return $this->error(implode("\n", $e->getErrors()));
         }
 
-        return $this->ok([
+        return $this->ok(($blockedBy ? ['blockedBy' => $blockedBy] : []) + [
             'dryRun'            => $dryRun,
             'alias'             => (string) $result->getCustomObject()->getAlias(),
             'created'           => $result->isCreated(),
