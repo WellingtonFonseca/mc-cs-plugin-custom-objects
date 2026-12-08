@@ -2,6 +2,11 @@
 
 Só as mudanças feitas neste fork, a partir de 2026-08-24 (o que veio do plugin original não está aqui). Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
+## 2026-12-08
+- Com o plugin MCP instalado, a ferramenta custom_objects_get_definition passa a devolver a descrição de cada campo (omitida quando vazia)
+- Com o plugin MCP instalado, custom_objects_apply_definition copia a descrição dos campos da definição: em campo já existente só copia se o destino não tiver descrição; em campo novo sem descrição a aplicação inteira é recusada (a resposta lista os campos em missingDescription) até informar o mapa descriptions com a descrição de cada um
+- Descrição de campo com mais de 1000 caracteres é recusada ao aplicar a definição (o erro cita o alias do campo, inclusive no ensaio dryRun)
+
 ## 2026-12-03
 <!-- v0.11.0 -->
 - Na condição de campanha "valor do campo" de Custom Objects, campos de data agora aceitam datas relativas (hoje, semana, mês...), como no segmento e nos Campos do contato
