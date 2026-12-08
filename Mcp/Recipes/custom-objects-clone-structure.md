@@ -18,6 +18,8 @@ You must have the same Custom Object (object + fields, NO items) on a second ins
 3. TARGET `custom_objects_apply_definition` `{"definition": <json from step 2>, "dryRun": true}` (dryRun is the default). Read the report: it says whether the object will be created or which fields will be added.
 4. If the report is as expected, apply with the confirmation key (recipe `confirm-simulation`): show the report and `confirmation.key`, wait for the user's "<key> sim", then `confirm_action` `{"key": "<key>", "decision": "sim"}`; never re-call the tool with `"dryRun": false`.
 
+Descriptions: each field of the definition carries `description`. A NEW field without one is listed in `missingDescription`; a real apply is refused as a whole until you pass `"descriptions": {"<fieldAlias>": "<text>"}` for all of them (ask the user what the field means; never invent). An existing field only gets its description when the target has none (`descriptionCopied`); a different one is kept (`descriptionKept`).
+
 Notes: apply is add-only. It creates the object when the alias is new, or adds only the fields that are missing. It never changes or deletes an existing object or field, so running it twice is safe.
 
 ## Verify

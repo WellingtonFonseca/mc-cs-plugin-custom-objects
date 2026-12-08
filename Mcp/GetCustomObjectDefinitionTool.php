@@ -9,6 +9,7 @@ use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
 use MauticPlugin\CustomObjectsBundle\Helper\CustomObjectDefinitionExporter;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectPermissionProvider;
+use MauticPlugin\MauticMcpBundle\Service\Glossary\FieldDescriptionStore;
 
 class GetCustomObjectDefinitionTool extends AbstractCustomObjectsTool
 {
@@ -16,6 +17,7 @@ class GetCustomObjectDefinitionTool extends AbstractCustomObjectsTool
         private CustomObjectModel $customObjectModel,
         private CustomObjectDefinitionExporter $exporter,
         private CustomObjectPermissionProvider $permissionProvider,
+        private ?FieldDescriptionStore $descriptions = null,
     ) {
     }
 
@@ -34,7 +36,7 @@ class GetCustomObjectDefinitionTool extends AbstractCustomObjectsTool
 
     public function description(): string
     {
-        return 'Get the definition (structure: object and fields, no items) of one Custom Object by alias, as the JSON of the Clone tab; it includes "objectVersion" (the current integer version of the object). Pass it to custom_objects_apply_definition of another instance. Read-only.';
+        return 'Get the definition (structure: object and fields, no items) of one Custom Object by alias, as the JSON of the Clone tab; it includes "objectVersion" (the current integer version of the object). Each field carries "description" (its glossary text, empty when none), exported so custom_objects_apply_definition can clone it (clone payload only: for the meaning of fields use glossary_get). Pass it to custom_objects_apply_definition of another instance. Read-only.';
     }
 
     public function inputSchema(): array
@@ -77,6 +79,14 @@ class GetCustomObjectDefinitionTool extends AbstractCustomObjectsTool
             return $this->error($e->getMessage());
         }
 
-        return $this->ok(['definition' => $this->exporter->toArray($customObject)]);
+        $definition = $this->exporter->toArray($customObject);
+        if (null !== $this->descriptions) {
+            $texts = $this->descriptions->getMany('custom_object', (string) $customObject->getAlias());
+            foreach ($definition['customFields'] as $i => $field) {
+                $definition['customFields'][$i]['description'] = $texts[$field['alias']] ?? '';
+            }
+        }
+
+        return $this->ok(['definition' => $definition]);
     }
 }

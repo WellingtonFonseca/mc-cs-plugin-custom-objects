@@ -6,7 +6,7 @@ description: Change the name/description of an object or the label, required fla
 # Edit a Custom Object or field safely
 
 ## When to use
-Change an EXISTING object (nameSingular, namePlural, description) or one of its fields (label, required, defaultValue, options, type). To add a new object or field use `custom_objects_apply_definition`; to remove a field use `custom_objects_delete_field` (destructive; not covered here).
+Change an EXISTING object (nameSingular, namePlural, description) or one of its fields (label, required, defaultValue, options, type). To add a new object or field use `custom_objects_apply_definition`; to remove a field use `custom_objects_delete_field` (destructive; not covered here). The glossary description of a field is not changed by `custom_objects_edit_definition`: use `fields_set_description`.
 
 ## Steps
 1. `custom_objects_get_definition` `{"alias": "<alias>"}`. See the current definition and the field aliases.
