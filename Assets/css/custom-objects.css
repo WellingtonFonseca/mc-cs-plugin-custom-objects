@@ -154,3 +154,5 @@ a[data-co-status-action]:hover * {
 .co-fgrid-head.co-fgrid-sticky{position:fixed;z-index:900}
 /* half of the vertical spacing of a field row: the form-group inside it keeps no bottom margin */
 #mauticforms_fields .form-field-wrapper .form-group,#mauticforms_fields .form-field-wrapper .mauticform-row{margin-bottom:0}
+.co-field-flags{display:flex;align-items:center;gap:6px;height:34px;flex:0 0 66px;order:0}
+.co-fgrid-head>.co-fgrid-flags{flex:0 0 66px}
