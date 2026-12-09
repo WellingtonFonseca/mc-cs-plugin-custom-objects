@@ -10,7 +10,7 @@ use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectRouteProvider;
 $coParams = [
     'name'        => 'Custom Objects',
     'description' => 'Adds custom objects and fields features to Mautic',
-    'version'     => '0.12.0',
+    'version'     => '0.12.1',
     'author'      => 'Mautic, Inc.',
 
     'routes' => [
