@@ -60,7 +60,9 @@
                             {{- include('@MauticForm/Builder/_style.html.twig') -}}
                             <div id="mauticforms_fields">
                                 <div class="row">
-                                    <div class="available-fields mb-md col-sm-4">
+                                    <div class="panel co-fields-dock" id="co-fields-dock">
+                                        <div class="panel-body">
+                                            <div class="co-fields-dock__field">
                                         <select class="chosen form-builder-new-component" data-placeholder="{{ 'mautic.form.form.component.fields'|trans }}">
                                             <option value=""></option>
                                             {% set routeForm = constant('MauticPlugin\\CustomObjectsBundle\\Provider\\CustomFieldRouteProvider::ROUTE_FORM') %}
@@ -72,6 +74,8 @@
                                                 </option>
                                             {% endfor %}
                                         </select>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="drop-here">

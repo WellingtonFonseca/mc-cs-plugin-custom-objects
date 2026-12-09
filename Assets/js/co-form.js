@@ -28,6 +28,7 @@ CustomObjectsForm = {
     initSidebarToggle: function() {
         var toggle = function(target) {
             var details = target === '#details-container';
+            mQuery('#co-fields-dock').toggleClass('co-dock-off', target !== '#fields-container');
             mQuery('#custom-object-sidebar').toggle(details);
             mQuery('#custom-object-main-col')
                 .toggleClass('col-md-9', details)

@@ -122,3 +122,20 @@ a[data-co-status-action]:hover * {
 .co-criterion .input-group .co-date-on>.co-criterion-value{border-radius:6px 0 0 6px!important}
 .co-criterion .input-group .co-date__pane>.form-control:last-child{border-radius:0!important}
 .co-criterion .input-group .co-date__pane>.form-control:only-child{border-radius:6px 0 0 6px!important}
+
+/* Fields tab drawn like the segment filters screen (twin of the patches plugin: .patches-filter-dock; duplicated on purpose, plugins are independent) */
+.co-fields-dock{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);z-index:1000;box-sizing:border-box;width:min(1535px,98vw);margin:0;border:1px solid var(--border-subtle,#e0e0e0);border-radius:12px;box-shadow:none!important}
+.co-fields-dock:hover{box-shadow:none!important;transform:translateX(-50%)}
+.co-fields-dock,.co-fields-dock:hover{background:#2C355A!important}
+.co-fields-dock.co-dock-off{display:none!important}
+.co-fields-dock>.panel-body,.co-fields-dock:hover>.panel-body{background:transparent!important;border-radius:inherit;display:flex;align-items:center;padding:12px 28px 12px 36px}
+.co-fields-dock__field{flex:0 0 calc(33.3333% - 8px);min-width:0}
+.co-fields-dock__field .chosen-container{display:block;width:100%!important;margin:0}
+.co-fields-dock .chosen-container .chosen-drop{top:auto;bottom:100%}
+.co-fields-dock .chosen-container-active.chosen-with-drop .chosen-single{border-radius:0 0 4px 4px}
+#fields-container{padding-bottom:var(--co-dock-space,96px)}
+/* one field = one row: label, type and the edit / delete badges on the same line */
+#mauticforms_fields .form-field-wrapper{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;border-radius:12px}
+#mauticforms_fields .form-field-wrapper .form-buttons{position:static;flex:none}
+#mauticforms_fields .form-field-wrapper>.row{flex:1 1 auto;min-width:0;margin:0}
+#mauticforms_fields .form-field-wrapper .panel-footer{flex:none;border:0;background:transparent;padding:0}
