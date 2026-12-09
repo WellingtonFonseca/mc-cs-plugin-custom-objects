@@ -5,6 +5,7 @@ Só as mudanças feitas neste fork, a partir de 2026-08-24 (o que veio do plugin
 ## 2026-12-09
 <!-- v0.12.1 -->
 <!-- v0.12.2 -->
+<!-- v0.13.0 -->
 - No modal de campo, os interruptores Sim/Não (Obrigatório, Mostrar nas listas, É identificador único) agora usam o mesmo visual dos outros interruptores do Mautic, sem o fundo branco e vermelho antigo
 - No modal de campo, ligar É identificador único marca Obrigatório como ativo e o trava; desligar destrava
 - No modal de campo, a aba Validação virou Configuração (com abas Geral, Configuração e Propriedades traduzidas) e agora reúne Obrigatório, Mostrar na lista do objeto, Mostrar na lista do contato e É identificador único
