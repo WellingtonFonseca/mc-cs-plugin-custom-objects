@@ -19,6 +19,25 @@ CustomObjectsForm = {
     onLoad: function () {
         CustomObjectsForm.initAdder();
         CustomObjectsForm.initPanels();
+        CustomObjectsForm.initSidebarToggle();
+    },
+
+    /**
+     * Show the right sidebar (type, category, published) only on the Details tab
+     */
+    initSidebarToggle: function() {
+        var toggle = function(target) {
+            var details = target === '#details-container';
+            mQuery('#custom-object-sidebar').toggle(details);
+            mQuery('#custom-object-main-col')
+                .toggleClass('col-md-9', details)
+                .toggleClass('col-md-12', !details);
+        };
+        var tabs = mQuery('#custom-object-main-col .nav-tabs a[data-toggle="tab"]');
+        tabs.off('shown.bs.tab.coSidebar').on('shown.bs.tab.coSidebar', function (e) {
+            toggle(mQuery(e.target).attr('href'));
+        });
+        toggle(tabs.closest('li.active').find('a').attr('href') || '#details-container');
     },
 
     initPanels: function() {
