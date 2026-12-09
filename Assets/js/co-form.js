@@ -115,7 +115,7 @@ CustomObjectsForm = {
      * @param panel
      */
     initEditFieldButton: function(panel) {
-        mQuery(panel).find('button.btn-edit')
+        mQuery(panel).find('.btn-edit')
             .unbind('click')
             .bind('click', function (event) {
                 event.preventDefault();

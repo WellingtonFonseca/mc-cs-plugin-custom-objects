@@ -139,3 +139,4 @@ a[data-co-status-action]:hover * {
 #mauticforms_fields .form-field-wrapper .form-buttons{position:static;flex:none}
 #mauticforms_fields .form-field-wrapper>.row{flex:1 1 auto;min-width:0;margin:0}
 #mauticforms_fields .form-field-wrapper .panel-footer{flex:none;border:0;background:transparent;padding:0}
+.co-field-actions{display:flex;align-items:center;gap:6px;height:34px}

@@ -10,51 +10,23 @@
 {% set routeForm = constant('MauticPlugin\\CustomObjectsBundle\\Provider\\CustomFieldRouteProvider::ROUTE_FORM') %}
 
 <div class="panel form-field-wrapper ui-sortable-handle" id="customField_{{ panelId }}" {{ displayStyle }}>
-    {# Same buttons as the form builder of core (FormBundle Builder/_actions): ghost, small, icon only, ri icons. The script
-       (co-form.js) finds the edit one by `button.btn-edit` and the delete one by [data-hide-panel]. #}
-    <div class="form-buttons btn-group" role="group" aria-label="Field options">
-        {% include '@MauticCore/Helper/button.html.twig' with {
-            buttons: [
-                {
-                    variant: 'ghost',
-                    label: 'mautic.core.form.edit',
-                    icon_only: true,
-                    icon: 'ri-edit-line ri-lg text-primary',
-                    size: 'md',
-                    attributes: {
-                        'type': 'button',
-                        'data-toggle': 'ajaxmodal',
-                        'data-target': '#objectFieldModal',
-                        'href': path(routeForm, {
-                            'fieldId': customFieldEntity.getId(),
-                            'objectId': customObject.getId(),
-                            'fieldType': customFieldEntity.getTypeObject().getKey()
-                        }),
-                        'class': 'btn-edit'
-                    }
-                }
-            ]
-        } %}
-        {% include '@MauticCore/Helper/button.html.twig' with {
-            buttons: [
-                {
-                    variant: 'ghost',
-                    label: 'mautic.core.form.delete',
-                    danger: true,
-                    icon_only: true,
-                    icon: 'ri-delete-bin-line ri-lg text-danger',
-                    size: 'md',
-                    attributes: {
-                        'type': 'button',
-                        'data-hide-panel': 'true',
-                        'data-message': 'custom.field.delete.confirm'|trans({'%name%': customFieldEntity.getLabel()}),
-                        'data-confirm-text': 'mautic.core.form.delete'|trans,
-                        'data-confirm-callback': 'customObjectsDeleteField',
-                        'data-cancel-text': 'mautic.core.form.cancel'|trans
-                    }
-                }
-            ]
-        } %}
+    {# Same badges as the filter rows of the new segment screen (patches plugin: .patches-filter-badge; twin, duplicated on
+       purpose). The script (co-form.js) finds the edit one by `.btn-edit` and the delete one by [data-hide-panel]. #}
+    <div class="form-buttons co-field-actions">
+        <a href="{{ path(routeForm, {'fieldId': customFieldEntity.getId(), 'objectId': customObject.getId(), 'fieldType': customFieldEntity.getTypeObject().getKey()}) }}"
+           role="button" class="mp-badge badge-icon badge-md co-field-badge badge-blue btn-edit"
+           data-toggle="ajaxmodal" data-target="#objectFieldModal" aria-label="{{ 'mautic.core.form.edit'|trans }}">
+            <i class="ri-edit-line" aria-hidden="true"></i><span class="badge-text">{{ 'mautic.core.form.edit'|trans }}</span>
+        </a>
+        <a href="javascript: void(0);" role="button" class="mp-badge badge-icon badge-md co-field-badge badge-red"
+           data-hide-panel="true"
+           data-message="{{ 'custom.field.delete.confirm'|trans({'%name%': customFieldEntity.getLabel()}) }}"
+           data-confirm-text="{{ 'mautic.core.form.delete'|trans }}"
+           data-confirm-callback="customObjectsDeleteField"
+           data-cancel-text="{{ 'mautic.core.form.cancel'|trans }}"
+           aria-label="{{ 'mautic.core.form.delete'|trans }}">
+            <i class="ri-subtract-line" aria-hidden="true"></i><span class="badge-text">{{ 'mautic.core.form.delete'|trans }}</span>
+        </a>
     </div>
 
     <div class="row ml-0 mr-0">
