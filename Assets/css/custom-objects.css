@@ -135,16 +135,16 @@ a[data-co-status-action]:hover * {
 .co-fields-dock .chosen-container-active.chosen-with-drop .chosen-single{border-radius:0 0 4px 4px}
 #fields-container{padding-bottom:var(--co-dock-space,72px)}
 /* one field = one row: label, type and the edit / delete badges on the same line */
-#mauticforms_fields .form-field-wrapper{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:15px;margin:0;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-top-width:0;border-radius:0}
-#mauticforms_fields .drop-here>.form-field-wrapper:last-child{border-radius:0 0 12px 12px}
-#mauticforms_fields .form-field-wrapper .form-buttons{position:static;flex:none}
-#mauticforms_fields .form-field-wrapper>.row{flex:1 1 auto;min-width:0;margin:0}
-#mauticforms_fields .form-field-wrapper .panel-footer{flex:none;border:0;background:transparent;padding:0}
+.co-fgrid .form-field-wrapper{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:15px;margin:0;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-top-width:0;border-radius:0}
+.co-fgrid .form-field-wrapper:last-child{border-radius:0 0 12px 12px}
+.co-fgrid .form-field-wrapper .form-buttons{position:static;flex:none}
+.co-fgrid .form-field-wrapper>.row{flex:1 1 auto;min-width:0;margin:0}
+.co-fgrid .form-field-wrapper .panel-footer{flex:none;border:0;background:transparent;padding:0}
 .co-field-actions{display:flex;align-items:center;gap:6px;height:34px;flex:0 0 66px}
-#mauticforms_fields .form-field-wrapper>.co-field-actions{order:5}
-#mauticforms_fields .form-field-wrapper>.hidden-fields{display:none}
-#mauticforms_fields .form-field-wrapper>.co-field-ro{flex:1 1 0;min-width:0;order:1}
-#mauticforms_fields .form-field-wrapper>.row{order:4}
+.co-fgrid .form-field-wrapper>.co-field-actions{order:5}
+.co-fgrid .form-field-wrapper>.hidden-fields{display:none}
+.co-fgrid .form-field-wrapper>.co-field-ro{flex:1 1 0;min-width:0;order:1}
+.co-fgrid .form-field-wrapper>.row{order:4}
 .co-field-ro-input{text-overflow:ellipsis;caret-color:transparent}
 
 /* Header of the group of fields (twin of .n8ndispatch-vgrid-head of the n8n-dispatch plugin; duplicated on purpose). co-form.js clones it, fixed under the top bar, while the rows are on screen. */
@@ -153,7 +153,7 @@ a[data-co-status-action]:hover * {
 .co-fgrid-head>.co-fgrid-actions{flex:0 0 66px;white-space:nowrap}
 .co-fgrid-head.co-fgrid-sticky{position:fixed;z-index:900}
 /* half of the vertical spacing of a field row: the form-group inside it keeps no bottom margin */
-#mauticforms_fields .form-field-wrapper .form-group,#mauticforms_fields .form-field-wrapper .mauticform-row{margin-bottom:0}
+.co-fgrid .form-field-wrapper .form-group,.co-fgrid .form-field-wrapper .mauticform-row{margin-bottom:0}
 .co-field-flags{display:flex;align-items:center;gap:6px;height:34px;flex:0 0 66px;order:0}
 .co-fgrid-head>.co-fgrid-flags{flex:0 0 66px}
 #objectFieldModal .list-sortable .input-group-addon.postaddon{background-color:#dc3545;border-color:#dc3545;color:#fff;cursor:pointer}

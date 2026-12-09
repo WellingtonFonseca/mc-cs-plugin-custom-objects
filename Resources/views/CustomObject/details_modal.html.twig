@@ -1,5 +1,5 @@
 {#
-  Body of the modal opened by a click on an object's name in the list: the tabs Campos (the fields table, _fields_table.html.twig, whose
+  Body of the modal opened by a click on an object's name in the list: the tabs Campos (the fields table, _fields_grid.html.twig, whose
   cells break long texts instead of pushing the table out of the modal) and Clonar (the definition as JSON, read only), then the footer
   (Editar only with permission, Detalhes, Fechar: a .bottom-form-buttons block that core copies into the modal footer, with a single
   .btn-primary like the contact modal). The shared modal is narrow by default, so only a modal holding this body is widened (:has);
@@ -26,7 +26,7 @@
     {# Only the top padding: a gap under the tabs, while the side padding would indent the table away from the modal title. #}
     <div class="tab-content pt-md">
         <div class="tab-pane fade in active bdr-w-0" id="custom-object-modal-fields">
-            {{ include('@CustomObjects/CustomObject/_fields_table.html.twig') }}
+            {{ include('@CustomObjects/CustomObject/_fields_grid.html.twig') }}
         </div>
         <div class="tab-pane fade bdr-w-0" id="custom-object-modal-definition">
             {{ include('@CustomObjects/CustomObject/_definition.html.twig') }}

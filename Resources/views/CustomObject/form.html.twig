@@ -80,15 +80,7 @@
                                 </div>
                                 {# One group for every field, header fixed at the top of the screen (same idea as the variables grid of the n8n-dispatch plugin; co-form.js clones the header). #}
                                 <div class="co-fgrid">
-                                    <div class="co-fgrid-head">
-                                        <span class="co-fgrid-flags"></span>
-                                        <span class="co-fgrid-ro">{{ 'custom.object.fields.head.type'|trans }}</span>
-                                        <span class="co-fgrid-ro">{{ 'custom.object.fields.head.label'|trans }}</span>
-                                        <span class="co-fgrid-ro">{{ 'custom.object.fields.head.alias'|trans }}</span>
-                                        <span class="co-fgrid-ro">{{ 'custom.object.fields.head.default'|trans }}</span>
-                                        <span class="co-fgrid-ro">{{ 'custom.object.fields.head.options'|trans }}</span>
-                                        <span class="co-fgrid-actions">{{ 'custom.object.fields.head.actions'|trans }}</span>
-                                    </div>
+                                    {{- include('@CustomObjects/CustomObject/_fields_grid_head.html.twig') -}}
                                     <div class="drop-here">
                                         {{- include('@CustomObjects/CustomObject/_form-fields.html.twig') -}}
                                     </div>

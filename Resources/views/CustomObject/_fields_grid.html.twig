@@ -1,0 +1,10 @@
+{# The fields of a Custom Object as the group of rows of the edit screen, read-only (no edit / remove). Used by the Fields tab of the
+   object page and of the details modal; needs `customObject`. Rows and header are the same components as the edit form. #}
+<div class="co-fgrid">
+    {{- include('@CustomObjects/CustomObject/_fields_grid_head.html.twig', {'withActions': false}) -}}
+    {% for field in customObject.getCustomFields() %}
+        <div class="panel form-field-wrapper">
+            {{- include('@CustomObjects/CustomObject/_field_cells.html.twig', {'customFieldEntity': field}) -}}
+        </div>
+    {% endfor %}
+</div>

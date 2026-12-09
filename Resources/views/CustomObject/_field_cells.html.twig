@@ -1,0 +1,32 @@
+{# Cells of one field row (flags, type, label, alias, default, options), read-only. Shared by the edit form (Form/Panel/_field) and the read-only
+   grid (_fields_grid). Needs `customFieldEntity`. #}
+{# Flags: same badges as the actions (icon, word on hover). Required: asterisk; unique (distinct): orange number 1 as in the segment list. #}
+<div class="co-field-flags">
+    {% if customFieldEntity.isRequired() %}
+        <span class="mp-badge badge-icon badge-md co-field-badge badge-purple" aria-label="{{ 'custom.object.fields.flag.required'|trans }}"><i class="ri-asterisk" aria-hidden="true"></i><span class="badge-text">{{ 'custom.object.fields.flag.required'|trans }}</span></span>
+    {% endif %}
+    {% if customFieldEntity.getIsUniqueIdentifier() %}
+        <span class="mp-badge badge-icon badge-md co-field-badge badge-orange" aria-label="{{ 'custom.object.fields.flag.unique'|trans }}"><i class="ri-number-1" aria-hidden="true"></i><span class="badge-text">{{ 'custom.object.fields.flag.unique'|trans }}</span></span>
+    {% endif %}
+</div>
+{# Type, label and alias of the field: inputs like the filter rows of the segment screen. Not readonly (it reads badly): co-form.js blocks typing, so they can be selected and copied only. No name: never submitted. #}
+{% set optionLabels = [] %}
+{% for option in customFieldEntity.getOptions() %}{% set optionLabels = optionLabels|merge([option.getLabel()]) %}{% endfor %}
+{# The default value input of the form stays in the DOM (form_rest, hidden): this is only its display. #}
+{% for readOnlyValue in [customFieldEntity.getTypeObject().getName(), customFieldEntity.getLabel(), customFieldEntity.getAlias(), customFieldEntity.getStoredDefaultValue()] %}
+    <div class="co-field-ro">
+        <input type="text" class="form-control co-field-ro-input" autocomplete="off" tabindex="-1"
+               value="{{ readOnlyValue }}" title="{{ readOnlyValue }}">
+    </div>
+{% endfor %}
+{# Options: a plain select that only lists them (no name, never submitted; co-field-options-select goes back to the first line on change). #}
+<div class="co-field-ro">
+    {% if optionLabels|length %}
+        <select class="form-control not-chosen co-field-options-select" tabindex="-1">
+            <option value="" selected>{{ 'custom.object.fields.options.count'|trans({'%count%': optionLabels|length}) }}</option>
+            {% for optionLabel in optionLabels %}<option value="{{ loop.index }}">{{ optionLabel }}</option>{% endfor %}
+        </select>
+    {% else %}
+        <input type="text" class="form-control co-field-ro-input" autocomplete="off" tabindex="-1" value="">
+    {% endif %}
+</div>
