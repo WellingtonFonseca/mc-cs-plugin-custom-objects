@@ -2,6 +2,11 @@
 
 Só as mudanças feitas neste fork, a partir de 2026-08-24 (o que veio do plugin original não está aqui). Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
+## 2026-12-09
+- Na tela de edição do Custom Object, o painel lateral (tipo, categoria, ativo) aparece só na aba Detalhes
+- Aba Campos redesenhada como a tela de filtros do segmento: cabeçalho fixo (Tipo, Label, Alias, Valor padrão, Opções, Ações), selos Obrigatório (asterisco roxo) e Único (1 laranja) na primeira coluna, valores somente leitura (dá para selecionar e copiar) e as opções de cada campo em uma lista
+- A barra compacta de adicionar campo flutua na parte de baixo e só aparece na aba Campos
+
 ## 2026-12-08
 <!-- v0.12.0 -->
 - Com o plugin MCP instalado, a ferramenta custom_objects_get_definition passa a devolver a descrição de cada campo (omitida quando vazia)

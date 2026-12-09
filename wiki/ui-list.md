@@ -15,3 +15,8 @@ regras:
 - A cell with a long text without spaces must break inside the cell (`overflow-wrap:anywhere`), or the table leaves the modal.
 - Edit / delete buttons of a panel use core's `Helper/button.html.twig` (ghost, `md`, `ri-*-line ri-lg`, like FormBundle `Builder/_actions`): the old Bootstrap `btn-default` was a white block in the dark theme.
 - Every text is a translation key with en_US and pt_BR (`Translations/*/messages.ini`); other locales fall back to en_US.
+- Edit screen (`form.html.twig`): the right sidebar (type, category, published) shows only on the Details tab; `co-form.js` `initSidebarToggle` also switches the main column 9 / 12 and shows the floating add-field dock (`#co-fields-dock`) only on the Fields tab.
+- Fields tab = one group of rows like the segment filters / HSM variables: sticky header `.co-fgrid-head` (JS clones it fixed under the top bar while rows are on screen), first column with badges (Obrigatório purple asterisk, Único orange 1), values as read-only inputs and Opções as a select listing the options. Look duplicated on purpose from the twins (`.patches-filter-dock` / `.patches-filter-badge` of patches, `.n8ndispatch-vgrid-head` of n8n-dispatch): a change to the look is written in each.
+- Read-only inputs of a field row have NO `readonly` attribute (it reads badly): `.co-field-ro-input` blocks typing by script, so the value stays selectable and copyable. The sortable of the rows needs `cancel: 'input,select,option,a,button'`, or the click on an input starts a drag.
+- `_field.html.twig` no longer renders the `defaultValue` form_row; it stays in the hidden `form_rest`.
+
