@@ -18,7 +18,7 @@
                 </li>
                 <li role="presentation">
                     <a href="#validation" aria-controls="validation" role="tab" data-toggle="tab">
-                        Validation
+                        {{ 'custom.field.tab.configuration'|trans }}
                     </a>
                 </li>
                 {% if showProperties %}
@@ -37,17 +37,11 @@
                         <div class="col-md-6" >
                             {{ form_row(form.label) }}
                         </div>
-                        <div class="col-md-6 chosen-showInCustomObjectDetailList">
-                            {{ form_row(form.showInCustomObjectDetailList) }}
-                        </div>
                     </div>
 
                     <div class="row">
                         <div class="col-md-6">
                             {{ form_row(form.alias) }}
-                        </div>
-                        <div class="col-md-6 chosen-showInContactDetailList">
-                            {{ form_row(form.showInContactDetailList) }}
                         </div>
                     </div>
 
@@ -55,16 +49,25 @@
                         <div class="col-md-6">
                             {{ form_row(form.defaultValue) }}
                         </div>
-                        <div class="col-md-6 chosen-isUniqueIdentifier">
-                            {{ form_row(form.isUniqueIdentifier) }}
-                        </div>
                     </div>
 
                 </div>
 
                 <div role="tabpanel" class="tab-pane" id="validation">
                     <div class="row">
-                        <div class="col-md-12 chosen-required">
+                        <div class="col-md-6 chosen-showInCustomObjectDetailList">
+                            {{ form_row(form.showInCustomObjectDetailList) }}
+                        </div>
+                        <div class="col-md-6 chosen-showInContactDetailList">
+                            {{ form_row(form.showInContactDetailList) }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 chosen-isUniqueIdentifier">
+                            {{ form_row(form.isUniqueIdentifier) }}
+                        </div>
+                        <div class="col-md-6 chosen-required">
                             {{ form_row(form.required) }}
                         </div>
                     </div>
