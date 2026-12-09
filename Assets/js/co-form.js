@@ -122,7 +122,7 @@ CustomObjectsForm = {
             // Make the fields sortable
             mQuery('#mauticforms_fields .drop-here').sortable({
                 items: '.panel',
-                cancel: '',
+                cancel: 'input,select,option,a,button',
                 helper: function(e, ui) {
                     // Before sorting
                     ui.children().each(function() {
