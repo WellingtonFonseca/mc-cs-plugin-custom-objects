@@ -456,13 +456,9 @@ CustomObjectsForm = {
         // Activate content specific stuff
         Mautic.onPageLoad(target, response, true);
 
-        mQuery('#custom_field_isUniqueIdentifier_1').on('change', function() {
-            CustomObjectsForm.setChoiceRequiredVal(true, 'required')
-            mQuery('#objectFieldModal .chosen-required .choice-wrapper').find('label').attr('disabled', true);
-        });
-        mQuery('#custom_field_isUniqueIdentifier_0').on('change', function() {
-            mQuery('#objectFieldModal .chosen-required .choice-wrapper').find('label').removeAttr('disabled');
-        });
+        mQuery('#custom_field_isUniqueIdentifier_1, #custom_field_isUniqueIdentifier_0')
+            .off('change.coUnique').on('change.coUnique', CustomObjectsForm.syncUniqueRequired);
+        CustomObjectsForm.syncUniqueRequired();
     },
 
     /**
@@ -514,6 +510,9 @@ CustomObjectsForm = {
                     }
                 } else if (-1 !== ['required', 'showInCustomObjectDetailList', 'showInContactDetailList', 'isUniqueIdentifier'].indexOf(propertyName)) {
                     CustomObjectsForm.setChoiceRequiredVal(value, propertyName);
+                    if ('isUniqueIdentifier' === propertyName) {
+                        CustomObjectsForm.syncUniqueRequired();
+                    }
                 } else {
                     mQuery('#objectFieldModal').find(target).val(value);
                 }
@@ -617,20 +616,28 @@ CustomObjectsForm = {
      * @param name
      */
     setChoiceRequiredVal: function(value, name) {
-        let element = mQuery('#objectFieldModal .chosen-' + name + ' .choice-wrapper');
-        let no = element.find('label').eq(0);
-        let yes = element.find('label').eq(1);
+        let $toggle = mQuery('#objectFieldModal .chosen-' + name + ' .toggle');
+        let isYes = true === value || 1 === value || '1' === value || 'true' === value;
 
-        if (value) {
-            yes.removeClass('btn-default').addClass('btn-success active');
-            no.removeClass('btn-danger active').addClass('btn-default');
-            yes.find('input').attr('checked', 'checked');
-            no.find('input').removeAttr('checked');
-        } else {
-            yes.removeClass('btn-success active').addClass('btn-default');
-            no.removeClass('btn-default').addClass('btn-danger active');
-            yes.find('input').removeAttr('checked');
-            no.find('input').attr('checked', 'checked');
+        $toggle.find('input[type=radio][value=1]').prop('checked', isYes);
+        $toggle.find('input[type=radio][value=0]').prop('checked', !isYes);
+        $toggle.find('.toggle__switch').toggleClass('toggle__switch--checked', isYes);
+        $toggle.find('.toggle__label').attr('aria-checked', isYes ? 'true' : 'false');
+        $toggle.find('.toggle__text').text($toggle.data(isYes ? 'yes' : 'no'));
+    },
+
+    /**
+     * Unique identifier on => required on and locked; off => unlocked.
+     */
+    syncUniqueRequired: function() {
+        let unique = mQuery('#objectFieldModal .chosen-isUniqueIdentifier input[type=radio][value=1]').is(':checked');
+        let $label = mQuery('#objectFieldModal .chosen-required .toggle__label');
+
+        if (unique) {
+            CustomObjectsForm.setChoiceRequiredVal(true, 'required');
         }
+
+        $label.css('pointer-events', unique ? 'none' : '').css('opacity', unique ? '0.6' : '')
+            .attr('aria-disabled', unique ? 'true' : 'false').attr('tabindex', unique ? '-1' : '0');
     }
 };
