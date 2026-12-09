@@ -40,7 +40,8 @@
         {{ form_rest(customField) }}
     </div>
     {# Type of the field: an input like the filter rows of the segment screen. Not readonly (it reads badly): co-form.js blocks typing, so it can be selected and copied only. No name: never submitted. #}
-    <div class="co-field-type">
+    <div class="co-field-type input-group co-field-type-group">
+        <span class="input-group-addon"><b>{{ 'mautic.core.type'|trans }}</b></span>
         <input type="text" class="form-control co-field-type-input" autocomplete="off" tabindex="-1"
                value="{{ customFieldEntity.getTypeObject().getName() }}" title="{{ customFieldEntity.getTypeObject().getName() }}">
     </div>

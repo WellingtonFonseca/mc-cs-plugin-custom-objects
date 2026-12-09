@@ -140,9 +140,12 @@ a[data-co-status-action]:hover * {
 #mauticforms_fields .form-field-wrapper>.row{flex:1 1 auto;min-width:0;margin:0}
 #mauticforms_fields .form-field-wrapper .panel-footer{flex:none;border:0;background:transparent;padding:0}
 .co-field-actions{display:flex;align-items:center;gap:6px;height:34px}
-#mauticforms_fields .form-field-wrapper .co-field-type{flex:0 0 25%;min-width:0}
+#mauticforms_fields .form-field-wrapper .co-field-type{flex:0 0 28%;min-width:0}
 .co-field-type-input{text-overflow:ellipsis;caret-color:transparent}
 #mauticforms_fields .form-field-wrapper>.row{order:1}
 #mauticforms_fields .form-field-wrapper>.co-field-type{order:2}
 #mauticforms_fields .form-field-wrapper>.co-field-actions{order:3}
 #mauticforms_fields .form-field-wrapper>.hidden-fields{display:none}
+.co-field-type-group{display:flex;width:100%}
+.co-field-type-group .input-group-addon{display:flex;align-items:center;flex:none;width:auto;white-space:nowrap}
+.co-field-type-group .co-field-type-input{flex:1 1 auto;min-width:0;width:100%}
