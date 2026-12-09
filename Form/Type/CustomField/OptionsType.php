@@ -30,12 +30,12 @@ class OptionsType extends AbstractType
                         'label'    => false,
                         'required' => false,
                         'attr'     => [
-                            'class'         => 'form-control',
-                            'preaddon'      => 'fa fa-times',
-                            'preaddon_attr' => [
+                            'class'          => 'form-control',
+                            'preaddon'       => 'fa fa-ellipsis-v handle',
+                            'postaddon'      => 'fa fa-times',
+                            'postaddon_attr' => [
                                 'onclick' => 'Mautic.removeFormListOption(this);',
                             ],
-                            'postaddon' => 'fa fa-ellipsis-v handle',
                         ],
                         'error_bubbling' => true,
                     ],

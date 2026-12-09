@@ -24,7 +24,7 @@
                 {% if showProperties %}
                     <li role="presentation">
                         <a href="#properties" aria-controls="properties" role="tab" data-toggle="tab">
-                            Properties
+                            {{ 'custom.field.tab.properties'|trans }}
                         </a>
                     </li>
                 {% endif %}
@@ -92,7 +92,7 @@
                         </div>
                         <div class="row">
                             {% if customField.typeObject.usePlaceholder %}
-                                <div class="col-md-6">
+                                <div class="col-md-12">
                                     {{ form_row(form.params.placeholder) }}
                                 </div>
                             {% endif %}

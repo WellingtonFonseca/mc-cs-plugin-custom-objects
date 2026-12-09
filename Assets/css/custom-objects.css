@@ -156,3 +156,5 @@ a[data-co-status-action]:hover * {
 #mauticforms_fields .form-field-wrapper .form-group,#mauticforms_fields .form-field-wrapper .mauticform-row{margin-bottom:0}
 .co-field-flags{display:flex;align-items:center;gap:6px;height:34px;flex:0 0 66px;order:0}
 .co-fgrid-head>.co-fgrid-flags{flex:0 0 66px}
+#objectFieldModal .list-sortable .input-group-addon.postaddon{background-color:#dc3545;border-color:#dc3545;color:#fff;cursor:pointer}
+#objectFieldModal .list-sortable .input-group-addon.postaddon i{color:#fff}
