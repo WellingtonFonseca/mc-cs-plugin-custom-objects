@@ -13,7 +13,7 @@
             <ul class="nav nav-tabs" role="tablist">
                 <li role="presentation" class="active">
                     <a href="#general" aria-controls="general" role="tab" data-toggle="tab">
-                        General
+                        {{ 'custom.field.tab.general'|trans }}
                     </a>
                 </li>
                 <li role="presentation">
@@ -34,19 +34,19 @@
                 <div role="tabpanel" class="tab-pane active" id="general">
 
                     <div class="row">
-                        <div class="col-md-6" >
+                        <div class="col-md-12" >
                             {{ form_row(form.label) }}
                         </div>
                     </div>
 
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-12">
                             {{ form_row(form.alias) }}
                         </div>
                     </div>
 
                     <div class="row default-value">
-                        <div class="col-md-6">
+                        <div class="col-md-12">
                             {{ form_row(form.defaultValue) }}
                         </div>
                     </div>
@@ -55,19 +55,19 @@
 
                 <div role="tabpanel" class="tab-pane" id="validation">
                     <div class="row">
-                        <div class="col-md-6 chosen-showInCustomObjectDetailList">
+                        <div class="col-md-12 chosen-showInCustomObjectDetailList">
                             {{ form_row(form.showInCustomObjectDetailList) }}
                         </div>
-                        <div class="col-md-6 chosen-showInContactDetailList">
+                        <div class="col-md-12 chosen-showInContactDetailList">
                             {{ form_row(form.showInContactDetailList) }}
                         </div>
                     </div>
 
                     <div class="row">
-                        <div class="col-md-6 chosen-isUniqueIdentifier">
+                        <div class="col-md-12 chosen-isUniqueIdentifier">
                             {{ form_row(form.isUniqueIdentifier) }}
                         </div>
-                        <div class="col-md-6 chosen-required">
+                        <div class="col-md-12 chosen-required">
                             {{ form_row(form.required) }}
                         </div>
                     </div>
