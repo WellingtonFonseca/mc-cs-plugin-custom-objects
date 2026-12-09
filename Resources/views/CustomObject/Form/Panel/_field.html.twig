@@ -36,10 +36,21 @@
     {% set optionLabels = [] %}
     {% for option in customFieldEntity.getOptions() %}{% set optionLabels = optionLabels|merge([option.getLabel()]) %}{% endfor %}
     {# The default value input of the form stays in the DOM (form_rest, hidden): this is only its display. #}
-    {% for readOnlyValue in [customFieldEntity.getTypeObject().getName(), customFieldEntity.getLabel(), customFieldEntity.getAlias(), customFieldEntity.getStoredDefaultValue(), optionLabels|join(', ')] %}
+    {% for readOnlyValue in [customFieldEntity.getTypeObject().getName(), customFieldEntity.getLabel(), customFieldEntity.getAlias(), customFieldEntity.getStoredDefaultValue()] %}
         <div class="co-field-ro">
             <input type="text" class="form-control co-field-ro-input" autocomplete="off" tabindex="-1"
                    value="{{ readOnlyValue }}" title="{{ readOnlyValue }}">
         </div>
     {% endfor %}
+    {# Options: a plain select that only lists them (no name, never submitted; co-field-options-select goes back to the first line on change). #}
+    <div class="co-field-ro">
+        {% if optionLabels|length %}
+            <select class="form-control not-chosen co-field-options-select" tabindex="-1">
+                <option value="" selected>{{ 'custom.object.fields.options.count'|trans({'%count%': optionLabels|length}) }}</option>
+                {% for optionLabel in optionLabels %}<option value="{{ loop.index }}">{{ optionLabel }}</option>{% endfor %}
+            </select>
+        {% else %}
+            <input type="text" class="form-control co-field-ro-input" autocomplete="off" tabindex="-1" value="">
+        {% endif %}
+    </div>
 </div>

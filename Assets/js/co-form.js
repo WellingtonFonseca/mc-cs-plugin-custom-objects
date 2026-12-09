@@ -31,6 +31,9 @@ CustomObjectsForm = {
         CustomObjectsForm.initPanels();
         CustomObjectsForm.initSidebarToggle();
         CustomObjectsForm.initStickyHead();
+        mQuery(document).off('change.coFieldOptions').on('change.coFieldOptions', '.co-field-options-select', function () {
+            mQuery(this).prop('selectedIndex', 0);
+        });
         mQuery(document).off('.coFieldType')
             .on('keydown.coFieldType paste.coFieldType cut.coFieldType drop.coFieldType beforeinput.coFieldType', '.co-field-ro-input', CustomObjectsForm.blockTyping);
     },
