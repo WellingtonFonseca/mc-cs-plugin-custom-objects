@@ -13,7 +13,9 @@
 {% set optionLabels = [] %}
 {% for option in customFieldEntity.getOptions() %}{% set optionLabels = optionLabels|merge([option.getLabel()]) %}{% endfor %}
 {# The default value input of the form stays in the DOM (form_rest, hidden): this is only its display. #}
-{% for readOnlyValue in [customFieldEntity.getTypeObject().getName(), customFieldEntity.getLabel(), customFieldEntity.getAlias(), customFieldEntity.getStoredDefaultValue()] %}
+{% set defaultValue = customFieldEntity.getDefaultValue() %}
+{% set defaultDisplay = defaultValue is iterable ? defaultValue|join(', ') : (defaultValue is instanceof('DateTimeInterface') ? defaultValue|date('Y-m-d H:i') : defaultValue) %}
+{% for readOnlyValue in [customFieldEntity.getTypeObject().getName(), customFieldEntity.getLabel(), customFieldEntity.getAlias(), defaultDisplay] %}
     <div class="co-field-ro">
         <input type="text" class="form-control co-field-ro-input" autocomplete="off" tabindex="-1"
                value="{{ readOnlyValue }}" title="{{ readOnlyValue }}">
