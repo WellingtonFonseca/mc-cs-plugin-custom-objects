@@ -30,8 +30,46 @@ CustomObjectsForm = {
         CustomObjectsForm.initAdder();
         CustomObjectsForm.initPanels();
         CustomObjectsForm.initSidebarToggle();
+        CustomObjectsForm.initStickyHead();
         mQuery(document).off('.coFieldType')
             .on('keydown.coFieldType paste.coFieldType cut.coFieldType drop.coFieldType beforeinput.coFieldType', '.co-field-ro-input', CustomObjectsForm.blockTyping);
+    },
+
+    /**
+     * The header of the group of fields stays fixed under the top bar while the rows are on screen (as the variables grid
+     * of the n8n-dispatch plugin): a clone on <body>, dropped when the grid leaves the screen. Twin code, duplicated on purpose.
+     */
+    initStickyHead: function() {
+        if (!CustomObjectsForm.stickyBound) {
+            CustomObjectsForm.stickyBound = true;
+            window.addEventListener('scroll', CustomObjectsForm.updateStickyHead, true);
+            window.addEventListener('resize', CustomObjectsForm.updateStickyHead);
+            mQuery(document).on('shown.bs.tab hidden.bs.tab ajaxStart ajaxComplete', CustomObjectsForm.updateStickyHead);
+        }
+        CustomObjectsForm.updateStickyHead();
+    },
+
+    updateStickyHead: function() {
+        var $sticky = mQuery('.co-fgrid-sticky');
+        var $grid = mQuery('.co-fgrid:visible').first();
+        var bar = document.querySelector('.navbar-fixed-top, #app-header, header.app-header, .app-header');
+        var top = Math.max(0, bar ? bar.getBoundingClientRect().bottom : 48);
+        var head = $grid.children('.co-fgrid-head')[0];
+        var last = $grid.find('.drop-here > .form-field-wrapper:visible').last()[0];
+
+        if (!head || !last || head.getBoundingClientRect().top >= top || last.getBoundingClientRect().bottom <= top) {
+            $sticky.remove();
+            return;
+        }
+        if (!$sticky.length) {
+            $sticky = mQuery(head).clone().addClass('co-fgrid-sticky').appendTo('body');
+        }
+        var box = $grid[0].getBoundingClientRect();
+        $sticky.css({
+            left: box.left + 'px',
+            width: box.width + 'px',
+            top: Math.min(top, last.getBoundingClientRect().top - $sticky.outerHeight()) + 'px'
+        });
     },
 
     /**
