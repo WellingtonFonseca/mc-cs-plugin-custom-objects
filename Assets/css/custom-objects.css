@@ -143,14 +143,13 @@ a[data-co-status-action]:hover * {
 .co-field-actions{display:flex;align-items:center;gap:6px;height:34px;flex:0 0 190px}
 #mauticforms_fields .form-field-wrapper>.co-field-actions{order:5}
 #mauticforms_fields .form-field-wrapper>.hidden-fields{display:none}
-#mauticforms_fields .form-field-wrapper>.co-field-ro{flex:0 0 18%;min-width:0;order:1}
+#mauticforms_fields .form-field-wrapper>.co-field-ro{flex:1 1 0;min-width:0;order:1}
 #mauticforms_fields .form-field-wrapper>.row{order:4}
 .co-field-ro-input{text-overflow:ellipsis;caret-color:transparent}
 
 /* Header of the group of fields (twin of .n8ndispatch-vgrid-head of the n8n-dispatch plugin; duplicated on purpose). co-form.js clones it, fixed under the top bar, while the rows are on screen. */
 .co-fgrid-head{display:flex;align-items:center;gap:12px;box-sizing:border-box;padding:8px 16px;font-size:14px;font-weight:700;line-height:1.3846;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-bottom-width:0;border-radius:12px 12px 0 0;background-color:var(--layer-accent)}
-.co-fgrid-head>.co-fgrid-ro{flex:0 0 18%;min-width:0}
-.co-fgrid-head>.co-fgrid-default{flex:1 1 auto;min-width:0}
+.co-fgrid-head>.co-fgrid-ro{flex:1 1 0;min-width:0}
 .co-fgrid-head>.co-fgrid-actions{flex:0 0 190px}
 .co-fgrid-head.co-fgrid-sticky{position:fixed;z-index:900}
 /* half of the vertical spacing of a field row: the form-group inside it keeps no bottom margin */

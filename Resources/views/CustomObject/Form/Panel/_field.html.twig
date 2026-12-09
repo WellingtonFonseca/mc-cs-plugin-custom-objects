@@ -29,18 +29,14 @@
         </a>
     </div>
 
-    <div class="row ml-0 mr-0">
-        <div class="mauticform-row">
-            <div class="col-xs-10">
-                {{ form_row(customField.defaultValue) }}
-            </div>
-        </div>
-    </div>
     <div class="hidden-fields">
         {{ form_rest(customField) }}
     </div>
     {# Type, label and alias of the field: inputs like the filter rows of the segment screen. Not readonly (it reads badly): co-form.js blocks typing, so they can be selected and copied only. No name: never submitted. #}
-    {% for readOnlyValue in [customFieldEntity.getTypeObject().getName(), customFieldEntity.getLabel(), customFieldEntity.getAlias()] %}
+    {% set optionLabels = [] %}
+    {% for option in customFieldEntity.getOptions() %}{% set optionLabels = optionLabels|merge([option.getLabel()]) %}{% endfor %}
+    {# The default value input of the form stays in the DOM (form_rest, hidden): this is only its display. #}
+    {% for readOnlyValue in [customFieldEntity.getTypeObject().getName(), customFieldEntity.getLabel(), customFieldEntity.getAlias(), customFieldEntity.getStoredDefaultValue(), optionLabels|join(', ')] %}
         <div class="co-field-ro">
             <input type="text" class="form-control co-field-ro-input" autocomplete="off" tabindex="-1"
                    value="{{ readOnlyValue }}" title="{{ readOnlyValue }}">
