@@ -39,10 +39,9 @@
     <div class="hidden-fields">
         {{ form_rest(customField) }}
     </div>
-    <div class="panel-footer">
-        <i class="fa fa-cog" aria-hidden="true"></i>
-        <span class="inline-spacer">
-        {{ customFieldEntity.getTypeObject().getName() }}
-    </span>
+    {# Type of the field: an input like the filter rows of the segment screen. Not readonly (it reads badly): co-form.js blocks typing, so it can be selected and copied only. No name: never submitted. #}
+    <div class="co-field-type">
+        <input type="text" class="form-control co-field-type-input" autocomplete="off" tabindex="-1"
+               value="{{ customFieldEntity.getTypeObject().getName() }}" title="{{ customFieldEntity.getTypeObject().getName() }}">
     </div>
 </div>

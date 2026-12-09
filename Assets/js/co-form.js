@@ -14,12 +14,24 @@ Mautic.customObjectsDeleteField = function(action, button) {
 CustomObjectsForm = {
 
     /**
+     * Lets an input be read, selected and copied, but not changed (no readonly attribute: it reads badly)
+     */
+    blockTyping: function (e) {
+        if (e.type === 'keydown') {
+            if (!(!(e.ctrlKey || e.metaKey) && e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete' || e.key === 'Enter')) { return; }
+        }
+        e.preventDefault();
+    },
+
+    /**
      * Custom object form events
      */
     onLoad: function () {
         CustomObjectsForm.initAdder();
         CustomObjectsForm.initPanels();
         CustomObjectsForm.initSidebarToggle();
+        mQuery(document).off('.coFieldType')
+            .on('keydown.coFieldType paste.coFieldType cut.coFieldType drop.coFieldType beforeinput.coFieldType', '.co-field-type-input', CustomObjectsForm.blockTyping);
     },
 
     /**

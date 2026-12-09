@@ -135,8 +135,14 @@ a[data-co-status-action]:hover * {
 .co-fields-dock .chosen-container-active.chosen-with-drop .chosen-single{border-radius:0 0 4px 4px}
 #fields-container{padding-bottom:var(--co-dock-space,96px)}
 /* one field = one row: label, type and the edit / delete badges on the same line */
-#mauticforms_fields .form-field-wrapper{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;border-radius:12px}
+#mauticforms_fields .form-field-wrapper{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;border-radius:12px}
 #mauticforms_fields .form-field-wrapper .form-buttons{position:static;flex:none}
 #mauticforms_fields .form-field-wrapper>.row{flex:1 1 auto;min-width:0;margin:0}
 #mauticforms_fields .form-field-wrapper .panel-footer{flex:none;border:0;background:transparent;padding:0}
 .co-field-actions{display:flex;align-items:center;gap:6px;height:34px}
+#mauticforms_fields .form-field-wrapper .co-field-type{flex:0 0 25%;min-width:0}
+.co-field-type-input{text-overflow:ellipsis;caret-color:transparent}
+#mauticforms_fields .form-field-wrapper>.row{order:1}
+#mauticforms_fields .form-field-wrapper>.co-field-type{order:2}
+#mauticforms_fields .form-field-wrapper>.co-field-actions{order:3}
+#mauticforms_fields .form-field-wrapper>.hidden-fields{display:none}
