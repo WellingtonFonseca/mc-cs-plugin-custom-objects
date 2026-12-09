@@ -31,7 +31,7 @@ CustomObjectsForm = {
         CustomObjectsForm.initPanels();
         CustomObjectsForm.initSidebarToggle();
         mQuery(document).off('.coFieldType')
-            .on('keydown.coFieldType paste.coFieldType cut.coFieldType drop.coFieldType beforeinput.coFieldType', '.co-field-type-input', CustomObjectsForm.blockTyping);
+            .on('keydown.coFieldType paste.coFieldType cut.coFieldType drop.coFieldType beforeinput.coFieldType', '.co-field-ro-input', CustomObjectsForm.blockTyping);
     },
 
     /**
