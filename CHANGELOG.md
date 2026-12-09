@@ -4,6 +4,8 @@ Só as mudanças feitas neste fork, a partir de 2026-08-24 (o que veio do plugin
 
 ## 2026-12-09
 <!-- v0.12.1 -->
+- No modal de campo, a aba Validação virou Configuração (com abas Geral, Configuração e Propriedades traduzidas) e agora reúne Obrigatório, Mostrar na lista do objeto, Mostrar na lista do contato e É identificador único
+- Na lista de opções do campo, a alça de ordenar fica à esquerda e o X vermelho de remover fica à direita
 - Na tela de edição do Custom Object, o painel lateral (tipo, categoria, ativo) aparece só na aba Detalhes
 - Aba Campos redesenhada como a tela de filtros do segmento: cabeçalho fixo (Tipo, Label, Alias, Valor padrão, Opções, Ações), selos Obrigatório (asterisco roxo) e Único (1 laranja) na primeira coluna, valores somente leitura (dá para selecionar e copiar) e as opções de cada campo em uma lista
 - A barra compacta de adicionar campo flutua na parte de baixo e só aparece na aba Campos
