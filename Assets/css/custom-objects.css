@@ -158,3 +158,5 @@ a[data-co-status-action]:hover * {
 .co-fgrid-head>.co-fgrid-flags{flex:0 0 66px}
 #objectFieldModal .list-sortable .input-group-addon.postaddon{background-color:#dc3545;border-color:#dc3545;color:#fff;cursor:pointer}
 #objectFieldModal .list-sortable .input-group-addon.postaddon i{color:#fff}
+#objectFieldModal .list-sortable .input-group-addon.postaddon{transition:background-color .15s ease,border-color .15s ease}
+#objectFieldModal .list-sortable .input-group-addon.postaddon:hover{background-color:#a71d2a;border-color:#a71d2a}
