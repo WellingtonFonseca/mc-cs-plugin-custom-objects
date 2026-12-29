@@ -8,6 +8,12 @@ use Mautic\ApiBundle\ApiEvents;
 use Mautic\ApiBundle\Event\ApiEntityEvent;
 use Mautic\LeadBundle\Controller\Api\LeadApiController;
 use Mautic\LeadBundle\Entity\Lead;
+use MauticPlugin\CustomObjectsBundle\CustomFieldType\CheckboxGroupType;
+use MauticPlugin\CustomObjectsBundle\CustomFieldType\DateTimeType;
+use MauticPlugin\CustomObjectsBundle\CustomFieldType\DateType;
+use MauticPlugin\CustomObjectsBundle\CustomFieldType\DecimalType;
+use MauticPlugin\CustomObjectsBundle\CustomFieldType\IntType;
+use MauticPlugin\CustomObjectsBundle\CustomFieldType\MultiselectType;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomItem;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomObject;
 use MauticPlugin\CustomObjectsBundle\Exception\InvalidValueException;
@@ -76,7 +82,8 @@ class ApiSubscriber implements EventSubscriberInterface
             $customObject = $this->getCustomObject($customObjectData);
 
             foreach ($customObjectData['data'] as $customItemData) {
-                $customItem = $this->getCustomItem($customObject, $customItemData, $customObjectData['match'] ?? null);
+                $customItemData = $this->trimMatchAttributes($customItemData, $customObjectData['match'] ?? null);
+                $customItem     = $this->getCustomItem($customObject, $customItemData, $customObjectData['match'] ?? null);
                 $customItem = $this->populateCustomItemWithRequestData($customItem, $customItemData);
                 $customItem->setDefaultValuesForMissingFields();
 
@@ -186,6 +193,12 @@ class ApiSubscriber implements EventSubscriberInterface
             ->setParameter('customObject', $customObject)
             ->setMaxResults(2);
 
+        foreach ($match as $fieldAlias) {
+            if (!is_string($fieldAlias)) {
+                throw new NotFoundException('customObjects.data[].match must be a list of field alias strings.', Response::HTTP_BAD_REQUEST);
+            }
+        }
+
         $index = 0;
         foreach (array_unique($match) as $fieldAlias) {
             if (!is_string($fieldAlias) || !isset($fieldsByAlias[$fieldAlias])) {
@@ -196,8 +209,23 @@ class ApiSubscriber implements EventSubscriberInterface
                 throw new NotFoundException(sprintf("match field '%s' needs a value in attributes.", $fieldAlias), Response::HTTP_BAD_REQUEST);
             }
 
+            $type  = $fieldsByAlias[$fieldAlias]->getType();
+            $value = trim((string) $attributes[$fieldAlias]);
+
+            if (in_array($type, [MultiselectType::NAME, CheckboxGroupType::NAME], true)) {
+                throw new NotFoundException(sprintf("match field '%s' cannot be used as a match key (multi-value type).", $fieldAlias), Response::HTTP_BAD_REQUEST);
+            }
+
+            if (in_array($type, [IntType::NAME, DecimalType::NAME, DateType::NAME, DateTimeType::NAME], true) && 1 === preg_match('/^\s*(>=|<=|>|<|=)/', $value)) {
+                throw new NotFoundException(sprintf("match field '%s' must be an exact value, without operator.", $fieldAlias), Response::HTTP_BAD_REQUEST);
+            }
+
+            if (DateTimeType::NAME === $type && 1 !== preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?/', $value)) {
+                throw new NotFoundException(sprintf("match field '%s' needs a full date and time (YYYY-MM-DD HH:MM[:SS]).", $fieldAlias), Response::HTTP_BAD_REQUEST);
+            }
+
             try {
-                $filter->apply($qb, CustomItem::TABLE_ALIAS, $fieldsByAlias[$fieldAlias], (string) $attributes[$fieldAlias], ItemFieldFilter::TEXT_EQUALS, $index++);
+                $filter->apply($qb, CustomItem::TABLE_ALIAS, $fieldsByAlias[$fieldAlias], $value, ItemFieldFilter::TEXT_EQUALS, $index++);
             } catch (InvalidValueException|\UnexpectedValueException $e) {
                 throw new NotFoundException(sprintf("match field '%s': %s", $fieldAlias, $e->getMessage()), Response::HTTP_BAD_REQUEST, $e);
             }
@@ -208,13 +236,35 @@ class ApiSubscriber implements EventSubscriberInterface
         if (count($items) > 1) {
             $key = [];
             foreach ($match as $fieldAlias) {
-                $key[] = $fieldAlias.'='.$attributes[$fieldAlias];
+                $key[] = $fieldAlias.'='.trim((string) $attributes[$fieldAlias]);
             }
 
             throw new NotFoundException(sprintf("match is ambiguous: more than one item of '%s' has %s.", $customObject->getAlias(), implode(', ', $key)), Response::HTTP_BAD_REQUEST);
         }
 
         return $items[0] ?? null;
+    }
+
+    /**
+     * Match values are looked up trimmed, so they must be stored trimmed too (else repeated requests duplicate).
+     *
+     * @param mixed[] $customItemData
+     *
+     * @return mixed[]
+     */
+    private function trimMatchAttributes(array $customItemData, mixed $match): array
+    {
+        if (!is_array($match) || !is_array($customItemData['attributes'] ?? null)) {
+            return $customItemData;
+        }
+
+        foreach ($match as $fieldAlias) {
+            if (is_string($fieldAlias) && is_string($customItemData['attributes'][$fieldAlias] ?? null)) {
+                $customItemData['attributes'][$fieldAlias] = trim($customItemData['attributes'][$fieldAlias]);
+            }
+        }
+
+        return $customItemData;
     }
 
     /**
