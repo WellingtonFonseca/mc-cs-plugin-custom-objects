@@ -48,6 +48,7 @@ The REST API is the routes in `routes.api` of `Config/config.php` (admin-UI vs A
 ```json
 {
   "write + link": "PATCH /api/contacts/{id}/edit or POST /api/contacts/new with a top-level customObjects.data array (same item shape). Every item in it is linked to the contact. An item 'id' with no attributes links an existing item and changes nothing else.",
+  "match (upsert)": "customObjects.data[].match = list of field aliases. Only for items WITHOUT id: ApiSubscriber::findCustomItemByMatch looks the item up by an indexed EXISTS on the field value tables (ItemFieldFilter TEXT_EQUALS, never loads the object items) and edits it, else creates it. Match values are trimmed before lookup AND before save (trimMatchAttributes), else a repeated request would duplicate. Rejected with 400: empty or non-list match, unknown alias, missing/blank value, multiselect/checkbox_group, operator prefix on int/decimal/date/datetime, non-canonical int/decimal/date/datetime, more than 1 hit (ambiguous). Found = canEdit, new = canCreate; a Forbidden becomes NotFoundException 403.",
   "read with links": "GET /api/contacts/{id}?includeCustomObjects=true adds a customObjects key.",
   "no unlink": "no API route unlinks (CustomItemModel::unlinkEntity() is reachable only from the admin UI and the campaign action). Deleting the item removes its links as a side effect (ON DELETE CASCADE on the xref tables), for every contact at once: safe as an 'unlink' only while each item belongs to one contact.",
   "contact delete": "deleting a contact does NOT delete its items."

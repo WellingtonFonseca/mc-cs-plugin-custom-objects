@@ -2,6 +2,9 @@
 
 Só as mudanças feitas neste fork, a partir de 2026-08-24 (o que veio do plugin original não está aqui). Um bloco por dia, do mais novo para o mais antigo. Formato fixo: `## AAAA-MM-DD` e uma linha `- ` por mudança (a tela do plugin lê este arquivo).
 
+## 2026-12-29
+- Na API de contatos, o bloco customObjects aceita a chave match (lista de apelidos de campos). Item sem id: se já existir um item do objeto com esses valores, ele é atualizado; senão, é criado. Assim um único pedido faz criar ou atualizar vários itens
+
 ## 2026-12-09
 <!-- v0.12.1 -->
 <!-- v0.12.2 -->
