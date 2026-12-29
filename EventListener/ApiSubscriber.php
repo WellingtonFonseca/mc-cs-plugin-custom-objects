@@ -16,12 +16,14 @@ use MauticPlugin\CustomObjectsBundle\CustomFieldType\IntType;
 use MauticPlugin\CustomObjectsBundle\CustomFieldType\MultiselectType;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomItem;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomObject;
+use MauticPlugin\CustomObjectsBundle\Exception\ForbiddenException;
 use MauticPlugin\CustomObjectsBundle\Exception\InvalidValueException;
 use MauticPlugin\CustomObjectsBundle\Helper\ItemFieldFilter;
 use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
 use MauticPlugin\CustomObjectsBundle\Model\CustomItemModel;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Provider\ConfigProvider;
+use MauticPlugin\CustomObjectsBundle\Provider\CustomItemPermissionProvider;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,7 +33,8 @@ class ApiSubscriber implements EventSubscriberInterface
     public function __construct(
         private ConfigProvider $configProvider,
         private CustomObjectModel $customObjectModel,
-        private CustomItemModel $customItemModel
+        private CustomItemModel $customItemModel,
+        private CustomItemPermissionProvider $permissionProvider
     ) {
     }
 
@@ -152,9 +155,13 @@ class ApiSubscriber implements EventSubscriberInterface
             if (null !== $match) {
                 $found = $this->findCustomItemByMatch($customObject, $customItemData, $match);
                 if (null !== $found) {
+                    $this->assertAllowed(fn () => $this->permissionProvider->canEdit($found));
+
                     return $this->customItemModel->populateCustomFields($found);
                 }
             }
+
+            $this->assertAllowed(fn () => $this->permissionProvider->canCreate((int) $customObject->getId()));
 
             return new CustomItem($customObject);
         }
@@ -165,6 +172,18 @@ class ApiSubscriber implements EventSubscriberInterface
             return $this->customItemModel->populateCustomFields($customItem);
         } catch (NotFoundException $e) {
             throw new NotFoundException($e->getMessage(), Response::HTTP_BAD_REQUEST, $e);
+        }
+    }
+
+    /**
+     * @throws NotFoundException (code 403) when the permission check fails
+     */
+    private function assertAllowed(callable $check): void
+    {
+        try {
+            $check();
+        } catch (ForbiddenException $e) {
+            throw new NotFoundException($e->getMessage(), Response::HTTP_FORBIDDEN, $e);
         }
     }
 
