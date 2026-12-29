@@ -11,6 +11,7 @@ use Mautic\LeadBundle\Entity\Lead;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomItem;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomObject;
 use MauticPlugin\CustomObjectsBundle\Exception\InvalidValueException;
+use MauticPlugin\CustomObjectsBundle\Helper\ItemFieldFilter;
 use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
 use MauticPlugin\CustomObjectsBundle\Model\CustomItemModel;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
@@ -75,7 +76,7 @@ class ApiSubscriber implements EventSubscriberInterface
             $customObject = $this->getCustomObject($customObjectData);
 
             foreach ($customObjectData['data'] as $customItemData) {
-                $customItem = $this->getCustomItem($customObject, $customItemData);
+                $customItem = $this->getCustomItem($customObject, $customItemData, $customObjectData['match'] ?? null);
                 $customItem = $this->populateCustomItemWithRequestData($customItem, $customItemData);
                 $customItem->setDefaultValuesForMissingFields();
 
@@ -134,12 +135,20 @@ class ApiSubscriber implements EventSubscriberInterface
 
     /**
      * @param mixed[] $customItemData
+     * @param mixed   $match          optional list of field aliases that identify an existing item (upsert key)
      *
      * @throws NotFoundException
      */
-    private function getCustomItem(CustomObject $customObject, array $customItemData): CustomItem
+    private function getCustomItem(CustomObject $customObject, array $customItemData, mixed $match = null): CustomItem
     {
         if (empty($customItemData['id'])) {
+            if (null !== $match) {
+                $found = $this->findCustomItemByMatch($customObject, $customItemData, $match);
+                if (null !== $found) {
+                    return $this->customItemModel->populateCustomFields($found);
+                }
+            }
+
             return new CustomItem($customObject);
         }
 
@@ -150,6 +159,62 @@ class ApiSubscriber implements EventSubscriberInterface
         } catch (NotFoundException $e) {
             throw new NotFoundException($e->getMessage(), Response::HTTP_BAD_REQUEST, $e);
         }
+    }
+
+    /**
+     * Indexed lookup (EXISTS on the field value tables); never loads the items of the object.
+     *
+     * @param mixed[] $customItemData
+     *
+     * @throws NotFoundException (code 400) when the match is invalid or ambiguous
+     */
+    private function findCustomItemByMatch(CustomObject $customObject, array $customItemData, mixed $match): ?CustomItem
+    {
+        if (!is_array($match) || [] === $match) {
+            throw new NotFoundException('customObjects.data[].match must be a non-empty list of field aliases.', Response::HTTP_BAD_REQUEST);
+        }
+
+        $fieldsByAlias = [];
+        foreach ($customObject->getCustomFields() as $field) {
+            $fieldsByAlias[$field->getAlias()] = $field;
+        }
+
+        $attributes = is_array($customItemData['attributes'] ?? null) ? $customItemData['attributes'] : [];
+        $filter     = new ItemFieldFilter();
+        $qb         = $this->customItemModel->getRepository()->createQueryBuilder(CustomItem::TABLE_ALIAS)
+            ->andWhere(CustomItem::TABLE_ALIAS.'.customObject = :customObject')
+            ->setParameter('customObject', $customObject)
+            ->setMaxResults(2);
+
+        $index = 0;
+        foreach (array_unique($match) as $fieldAlias) {
+            if (!is_string($fieldAlias) || !isset($fieldsByAlias[$fieldAlias])) {
+                throw new NotFoundException(sprintf("match field '%s' does not exist on Custom Object '%s'.", is_scalar($fieldAlias) ? $fieldAlias : gettype($fieldAlias), $customObject->getAlias()), Response::HTTP_BAD_REQUEST);
+            }
+
+            if (!isset($attributes[$fieldAlias]) || !is_scalar($attributes[$fieldAlias]) || '' === trim((string) $attributes[$fieldAlias])) {
+                throw new NotFoundException(sprintf("match field '%s' needs a value in attributes.", $fieldAlias), Response::HTTP_BAD_REQUEST);
+            }
+
+            try {
+                $filter->apply($qb, CustomItem::TABLE_ALIAS, $fieldsByAlias[$fieldAlias], (string) $attributes[$fieldAlias], ItemFieldFilter::TEXT_EQUALS, $index++);
+            } catch (InvalidValueException|\UnexpectedValueException $e) {
+                throw new NotFoundException(sprintf("match field '%s': %s", $fieldAlias, $e->getMessage()), Response::HTTP_BAD_REQUEST, $e);
+            }
+        }
+
+        $items = $qb->getQuery()->getResult();
+
+        if (count($items) > 1) {
+            $key = [];
+            foreach ($match as $fieldAlias) {
+                $key[] = $fieldAlias.'='.$attributes[$fieldAlias];
+            }
+
+            throw new NotFoundException(sprintf("match is ambiguous: more than one item of '%s' has %s.", $customObject->getAlias(), implode(', ', $key)), Response::HTTP_BAD_REQUEST);
+        }
+
+        return $items[0] ?? null;
     }
 
     /**
