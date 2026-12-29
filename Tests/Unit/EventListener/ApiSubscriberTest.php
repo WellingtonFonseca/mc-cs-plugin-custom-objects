@@ -18,6 +18,7 @@ use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
 use MauticPlugin\CustomObjectsBundle\Model\CustomItemModel;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Provider\ConfigProvider;
+use MauticPlugin\CustomObjectsBundle\Provider\CustomItemPermissionProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -66,7 +67,8 @@ class ApiSubscriberTest extends \PHPUnit\Framework\TestCase
         $this->apiSubscriber     = new ApiSubscriber(
             $this->configProvider,
             $this->customObjectModel,
-            $this->customItemModel
+            $this->customItemModel,
+            $this->createMock(CustomItemPermissionProvider::class)
         );
 
         $this->apiEntityEvent->method('getRequest')->willReturn($this->request);
