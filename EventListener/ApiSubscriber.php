@@ -220,7 +220,16 @@ class ApiSubscriber implements EventSubscriberInterface
                 throw new NotFoundException(sprintf("match field '%s' must be an exact value, without operator.", $fieldAlias), Response::HTTP_BAD_REQUEST);
             }
 
-            if (DateTimeType::NAME === $type && 1 !== preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?/', $value)) {
+            $canonical = [
+                IntType::NAME     => ['/^[+-]?\d+$/', 'an integer'],
+                DecimalType::NAME => ['/^[+-]?\d+(\.\d{1,6})?$/', 'a decimal with "." and up to 6 decimals'],
+                DateType::NAME    => ['/^\d{4}-\d{2}-\d{2}$/', 'a date as YYYY-MM-DD'],
+            ];
+            if (isset($canonical[$type]) && 1 !== preg_match($canonical[$type][0], $value)) {
+                throw new NotFoundException(sprintf("match field '%s' must be %s.", $fieldAlias, $canonical[$type][1]), Response::HTTP_BAD_REQUEST);
+            }
+
+            if (DateTimeType::NAME === $type && 1 !== preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?$/', $value)) {
                 throw new NotFoundException(sprintf("match field '%s' needs a full date and time (YYYY-MM-DD HH:MM[:SS]).", $fieldAlias), Response::HTTP_BAD_REQUEST);
             }
 
