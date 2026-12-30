@@ -5,6 +5,7 @@ Só as mudanças feitas neste fork, a partir de 2026-08-24 (o que veio do plugin
 ## 2026-12-29
 <!-- v0.15.0 -->
 - Na API de contatos, o bloco customObjects aceita a chave match (lista de apelidos de campos). Item sem id: se já existir um item do objeto com esses valores, ele é atualizado; senão, é criado. Assim um único pedido faz criar ou atualizar vários itens
+- Na chave match da API de contatos, a validação por tipo de campo agora funciona: decimal com vírgula, data fora de AAAA-MM-DD, data e hora sem hora, e operadores como >= em campo numérico ou de data são recusados com erro 400
 
 ## 2026-12-09
 <!-- v0.12.1 -->
