@@ -8,12 +8,6 @@ use Mautic\ApiBundle\ApiEvents;
 use Mautic\ApiBundle\Event\ApiEntityEvent;
 use Mautic\LeadBundle\Controller\Api\LeadApiController;
 use Mautic\LeadBundle\Entity\Lead;
-use MauticPlugin\CustomObjectsBundle\CustomFieldType\CheckboxGroupType;
-use MauticPlugin\CustomObjectsBundle\CustomFieldType\DateTimeType;
-use MauticPlugin\CustomObjectsBundle\CustomFieldType\DateType;
-use MauticPlugin\CustomObjectsBundle\CustomFieldType\DecimalType;
-use MauticPlugin\CustomObjectsBundle\CustomFieldType\IntType;
-use MauticPlugin\CustomObjectsBundle\CustomFieldType\MultiselectType;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomItem;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomObject;
 use MauticPlugin\CustomObjectsBundle\Exception\ForbiddenException;
@@ -228,27 +222,28 @@ class ApiSubscriber implements EventSubscriberInterface
                 throw new NotFoundException(sprintf("match field '%s' needs a value in attributes.", $fieldAlias), Response::HTTP_BAD_REQUEST);
             }
 
+            // CustomField::getType() holds the type KEY (int, decimal, ...), not the type NAME constant.
             $type  = $fieldsByAlias[$fieldAlias]->getType();
             $value = trim((string) $attributes[$fieldAlias]);
 
-            if (in_array($type, [MultiselectType::NAME, CheckboxGroupType::NAME], true)) {
+            if (in_array($type, ['multiselect', 'checkbox_group'], true)) {
                 throw new NotFoundException(sprintf("match field '%s' cannot be used as a match key (multi-value type).", $fieldAlias), Response::HTTP_BAD_REQUEST);
             }
 
-            if (in_array($type, [IntType::NAME, DecimalType::NAME, DateType::NAME, DateTimeType::NAME], true) && 1 === preg_match('/^\s*(>=|<=|>|<|=)/', $value)) {
+            if (in_array($type, ['int', 'decimal', 'date', 'datetime'], true) && 1 === preg_match('/^\s*(>=|<=|>|<|=)/', $value)) {
                 throw new NotFoundException(sprintf("match field '%s' must be an exact value, without operator.", $fieldAlias), Response::HTTP_BAD_REQUEST);
             }
 
             $canonical = [
-                IntType::NAME     => ['/^[+-]?\d+$/', 'an integer'],
-                DecimalType::NAME => ['/^[+-]?\d+(\.\d{1,6})?$/', 'a decimal with "." and up to 6 decimals'],
-                DateType::NAME    => ['/^\d{4}-\d{2}-\d{2}$/', 'a date as YYYY-MM-DD'],
+                'int'     => ['/^[+-]?\d+$/', 'an integer'],
+                'decimal' => ['/^[+-]?\d+(\.\d{1,6})?$/', 'a decimal with "." and up to 6 decimals'],
+                'date'    => ['/^\d{4}-\d{2}-\d{2}$/', 'a date as YYYY-MM-DD'],
             ];
             if (isset($canonical[$type]) && 1 !== preg_match($canonical[$type][0], $value)) {
                 throw new NotFoundException(sprintf("match field '%s' must be %s.", $fieldAlias, $canonical[$type][1]), Response::HTTP_BAD_REQUEST);
             }
 
-            if (DateTimeType::NAME === $type && 1 !== preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?$/', $value)) {
+            if ('datetime' === $type && 1 !== preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?$/', $value)) {
                 throw new NotFoundException(sprintf("match field '%s' needs a full date and time (YYYY-MM-DD HH:MM[:SS]).", $fieldAlias), Response::HTTP_BAD_REQUEST);
             }
 
